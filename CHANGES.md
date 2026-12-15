@@ -37,3 +37,9 @@ At Joel's request, interface text and prose now say "Mohican" (search boxes, but
 "Mahican" is kept only in dictionary data, Shubinski's own notes, his lexicon's title
 ("Mahican-English Lexicon") and cited source titles, plus code comments. Re-apply this
 after any re-sync from the artifact.
+
+## Dec 15: effrtlss mark
+Added effrtlss-logo.png (Joel's red logo from Drive), a "from effrtlss" block at the end of
+About this data, and a small footer ("A free project from effrtlss"), both linking to
+effrtlss.one. CSS is the block marked "effrtlss imprint". Links use http://effrtlss.one/
+until its HTTPS certificate is ready; switch them to https then. Re-apply after any re-sync.
