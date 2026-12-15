@@ -30,3 +30,10 @@ Nothing else in the page changed. `<!DOCTYPE html>` was left out on purpose, bec
 **How to undo (either one):**
 - Delete the four lines above from the top of `index.html`, or
 - Revert the commit titled "Phone fix: add viewport and charset lines".
+
+## Dec 15: Mohican wording in the interface
+At Joel's request, interface text and prose now say "Mohican" (search boxes, buttons, the
+"New to Mohican?" link, tagline, Learn headings and notes, mind map title and labels).
+"Mahican" is kept only in dictionary data, Shubinski's own notes, his lexicon's title
+("Mahican-English Lexicon") and cited source titles, plus code comments. Re-apply this
+after any re-sync from the artifact.
