@@ -43,3 +43,9 @@ Added effrtlss-logo.png (Joel's red logo from Drive), a "from effrtlss" block at
 About this data, and a small footer ("A free project from effrtlss"), both linking to
 effrtlss.one. CSS is the block marked "effrtlss imprint". Links use http://effrtlss.one/
 until its HTTPS certificate is ready; switch them to https then. Re-apply after any re-sync.
+
+## Dec 15: links to effrtlss classics
+Added an "effrtlss classics ↗" item at the end of the main tabs and a second line under
+"New to Mohican?" on the Dictionary home that opens the Native Voices page
+(effrtlss.one/#mohican-history). Styled in ochre (CSS block "links to effrtlss classics").
+http links for now; switch to https with the others once the certificate is ready.
