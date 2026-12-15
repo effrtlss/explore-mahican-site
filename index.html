@@ -102,7 +102,7 @@ td.form .fnote { white-space: normal; }
 .voice-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--muted); }
 .voice-pick select { font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--rule); border-radius: 8px; padding: 4px 6px; }
 .wave { display: block; width: 76px; height: 8px; margin-bottom: 6px; color: var(--river); }
-nav.tabs { display: flex; gap: 4px; }
+nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; row-gap: 4px; }   /* wraps so the effrtlss classics tab never runs off the edge */
 nav.tabs a {
   text-decoration: none; color: var(--muted); font-weight: 600; font-size: 0.9rem; padding: 6px 12px; border-radius: 999px;
 }
