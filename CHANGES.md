@@ -1,5 +1,11 @@
 # Changes
 
+## 2026-12-15: brought up to date with the live Explore Mahican artifact
+
+`index.html` and the new `ha/` folder (22 files: page scans of the 1795 Stockbridge Mahican catechism and their word boxes) were copied unchanged from the live Explore Mahican artifact. The audio files were already the same.
+
+The new `index.html` now carries its own charset and viewport lines at the very top, so the separate phone-fix lines below are no longer needed and were not added again. Phones still get their own screen width.
+
 ## 2026-12-14: phone fix (viewport line)
 
 **What was added:** four lines at the very top of `index.html`, before `<title>`:
