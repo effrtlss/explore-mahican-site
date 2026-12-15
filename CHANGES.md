@@ -1,5 +1,11 @@
 # Changes
 
+## 2026-12-15: name changed to Explore Mohican
+
+Joel asked for the site's name to be "Explore Mohican". Three places in `index.html` changed from "Explore Mahican" to "Explore Mohican": the browser tab title (`<title>`), the main heading (`<h1>`), and the text of the "Explore Mohican ↗" link in the map. Nothing else changed: the word Mahican in the dictionary, the tagline ("Mahican–English") and the lexicon's own title were left as they are.
+
+The Explore Mahican artifact on claude.ai was not renamed. When this copy is next updated from the artifact, make these three changes again (or rename the artifact first).
+
 ## 2026-12-15: brought up to date with the live Explore Mahican artifact
 
 `index.html` and the new `ha/` folder (22 files: page scans of the 1795 Stockbridge Mahican catechism and their word boxes) were copied unchanged from the live Explore Mahican artifact. The audio files were already the same.
