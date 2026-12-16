@@ -1,0 +1,29 @@
+# Explore Mohican
+
+> Explore Mohican is a language preservation and presentation site. Its goal is to preserve and present the linguistic record of the Mohican language as the sources record it. Nothing here is invented or reconstructed. Every word, spelling and sentence comes from a cited source.
+
+It is a free Mohican–English dictionary built from Robert Shubinski's Mahican-English Lexicon (2024): 2,569 entries and 2,765 example sentences, each with the source it came from. It is a free project from effrtlss. The site is one page; its sections are reached by the links below.
+
+## Sections
+
+- [Phrases](https://mohican.effrtlss.one/#phrases): search for real example sentences from the lexicon by their English. No AI runs on the page and no new Mohican sentences are made.
+- [Dictionary](https://mohican.effrtlss.one/#dictionary): every entry with its meanings, recorded forms, examples and sources.
+- [Flash cards](https://mohican.effrtlss.one/#practice), [First words](https://mohican.effrtlss.one/#learn), [Conversations](https://mohican.effrtlss.one/#talk) and [Saved words](https://mohican.effrtlss.one/#saved): study tools built from the same entries.
+- [Homeland & Journey West](https://mohican.effrtlss.one/#places): a map of place names from the sources.
+- [About](https://mohican.effrtlss.one/#guide): how to read the spelling, inflection labels, the grammar summary and the full list of sources.
+
+## Sources
+
+- Robert Shubinski, Mahican-English Lexicon (July 2024): the source of every headword, meaning, form and example.
+- Lion G. Miles, Mohican Dictionary (2011): historical spellings shown beside 927 entries, credited to the early writers who used them.
+- The lexicon in turn cites Schmick, Aupaumut, Edwards, Swadesh, Michelson, the Mahican catechism and gospels, and others; the About page lists them all.
+
+## Notes
+
+- The interface says Mohican; source titles keep their own spelling, Mahican.
+- No recording of a fluent Mohican speaker is known to survive. The "Hear it" voices are computer readings of the written words, not recordings.
+
+## Links
+
+- [Explore Mohican](https://mohican.effrtlss.one/)
+- [effrtlss classics](https://effrtlss.one/): books from the same imprint, including Davidson's 1893 history of the Stockbridge Mohicans

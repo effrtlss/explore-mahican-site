@@ -2,6 +2,8 @@
 
 ## 2026-12-16: ready for search engines
 
+- Added llms.txt: a plain summary of the site for AI tools, in the same factual wording as About.
+
 Joel asked for both sites to be set up so search engines can find them. Added:
 
 - **Page info in `<head>`** (block marked `search-setup`): title "Explore Mohican · Mohican–English dictionary", a description, the canonical address `https://mohican.effrtlss.one/`, share-preview tags (Open Graph and X/Twitter) with `og-image.jpg`, and schema.org data (WebSite, the effrtlss organization, and the dictionary as a DefinedTermSet based on Shubinski's lexicon and Miles's dictionary). `<html lang="en">` added. The old `<title>` line at the top of `<body>` moved into `<head>`.
