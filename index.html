@@ -1384,7 +1384,7 @@ print-color-adjust: exact;
         <p>Words you starred, kept on this device. They are also your own flash card deck.</p></div></div>
       <div id="svUndo" class="sv-undo" hidden></div>
       <div id="svBody"></div>
-      <p class="sv-note">Saved words stay in this browser on this device only, with no account. To move them to another device, use <b>Save progress to a file</b> under “How this works” on the <a href="#practice">Flash cards</a> page.</p>
+      <p class="sv-note">Saved words stay in this browser on this device only, with no account. To move them to another device, use <b>Save progress to a file</b> under “How this works” on the <a href="#practice">Flash cards</a> page. <a href="#guide-saved">More about saved words</a></p>
     </div>
 
     <div id="view-places" class="places" hidden>
@@ -1433,6 +1433,7 @@ print-color-adjust: exact;
         <a href="#guide-sources">Sources</a>
         <a href="#guide-miles">Historical spellings (Miles)</a>
         <a href="#guide-phrases">How Phrases was made</a>
+        <a href="#guide-saved">Saved words</a>
         <a href="#guide-about">About this data</a>
       </nav>
 
@@ -1642,6 +1643,18 @@ print-color-adjust: exact;
         </ul>
         <p class="src-note">Made with WordNet 3.0 (Princeton University, WordNet License), the wordfreq word list (Robyn Speer; data CC BY-SA 4.0) and the English word vectors of spaCy’s en_core_web_lg model (Explosion; MIT License). None of these is part of the page; they were used only to build the related-words list. Every Mohican sentence comes from Shubinski’s lexicon.</p>
         <a class="golink" href="#phrases">Try a phrase on the Phrases page →</a>
+      </section>
+
+      <section id="guide-saved">
+        <h2>Saved words</h2>
+        <p class="lede">Tap <b>☆ Save word</b> under any word in the dictionary to keep it on your own list. It then reads <b>★ Saved</b>; tap it again to take the word off.</p>
+        <ul>
+          <li><b>Where the list is:</b> the <a href="#saved">Saved words</a> page, under More on a phone and in the top menu on a computer. Once you have saved a word, the Dictionary page also links to your list.</li>
+          <li><b>No account:</b> the list stays in this browser on this device. Nothing is sent anywhere, and clearing the browser’s data for this site erases it.</li>
+          <li><b>Practise it:</b> your saved words are also your own flash card deck. Tap <b>Practice as flash cards</b> on the Saved words page, or choose Saved words on the <a href="#practice">Flash cards</a> page.</li>
+          <li><b>Move it to another device:</b> on the Flash cards page, open “How this works and your progress” and tap <b>Save progress to a file</b>. On the other device, use <b>Load progress from a file</b>. The file holds your saved words and your flash card progress.</li>
+        </ul>
+        <a class="golink" href="#saved">Open your saved words →</a>
       </section>
 
       <section id="guide-about">
@@ -3515,7 +3528,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     const f = $('srsImport').files[0]; if (!f) return;
     try {
       const file = JSON.parse(await f.text()), got = file.srs;
-      if (Array.isArray(file.myDeck)) { file.myDeck.forEach((h) => myDeck.add(h)); saveMy(); }
+      if (Array.isArray(file.myDeck)) { file.myDeck.forEach((h) => myDeck.add(h)); saveMy(); savedChanged(); }
       if (Array.isArray(file.pins)) { file.pins.filter(validSrc).forEach((v) => { if (!pins.includes(v)) pins.push(v); }); savePins(); showPsrc(); }
       if (!got || typeof got.cards !== 'object') throw new Error('not a progress file');
       for (const [k, v] of Object.entries(got.cards)) { const mine = srs.cards[k]; if (!mine || (v.n || 0) > (mine.n || 0)) srs.cards[k] = v; }
@@ -3790,7 +3803,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     $('svUndo').hidden = !sv.undo;
     if (sv.undo) $('svUndo').innerHTML = `<span>Removed <b class="mh">${esc(sv.undo)}</b>.</span><button class="btn" id="svUndoBtn">Undo</button>`;
     if (!list.length) {
-      $('svBody').innerHTML = `<div class="sv-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.6l-5.1 2.8 1.1-5.8-4.3-4 5.8-.7z"/></svg><h3>No saved words yet</h3><p>Open any word in the dictionary and tap <b>☆ Save word</b> under the headword. It will be listed here, and it joins your own flash card deck.</p><a class="btn solid" href="#dictionary">Go to the dictionary</a></div>`;
+      $('svBody').innerHTML = `<div class="sv-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.6l-5.1 2.8 1.1-5.8-4.3-4 5.8-.7z"/></svg><h3>No saved words yet</h3><p>Tap <b>☆ Save word</b> on any word to keep it here.</p><a class="btn solid" href="#dictionary">Go to the dictionary</a></div>`;
       return;
     }
     $('svBody').innerHTML = `<div class="sv-bar"><span class="sv-count">${list.length} saved word${list.length === 1 ? '' : 's'}</span><div class="sv-tools">
