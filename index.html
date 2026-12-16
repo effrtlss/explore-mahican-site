@@ -639,6 +639,7 @@ ul.bib b { font-weight: 600; }
 .pl-pin.w { background: var(--surface); border: 3px solid var(--ochre); }
 .pl-pin.on { transform: scale(1.35); box-shadow: 0 0 0 4px var(--ochre-soft), 0 1px 4px rgba(0,0,0,.35); }
 .pl-lab { position: absolute; left: 22px; top: -3px; white-space: nowrap; font-size: 12px; font-weight: 700; color: var(--ink); text-shadow: 0 0 3px var(--pl-land), 0 0 3px var(--pl-land), 0 0 3px var(--pl-land); pointer-events: none; }
+.pl-lab.l { left: auto; right: 22px; }
 .pl-lab .mh { font-weight: 700; font-size: 13px; }
 .pl-small .pl-lab { display: none; }
 .places .leaflet-popup-content-wrapper { background: var(--surface); color: var(--ink); border-radius: 12px; }
@@ -3276,9 +3277,10 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     return plv.loading;
   }
   function plPop(p) {
-    return `<div class="pl-pop"><h4>${esc(p.en)}</h4>${p.names.length ? p.names.slice(0, 3).map((n) => `<p><span class="mh">${esc(n.f)}</span>${n.m ? ` ${plQ(n.m)}` : ' <span class="none">no meaning given</span>'}<br><small>${esc(n.src)}${n.k === 'mi' ? ' (Miles)' : ''}</small></p>`).join('') + (p.names.length > 3 ? `<p><small>and ${p.names.length - 3} more below the map</small></p>` : '') : `<p>${p.year ? esc(p.year) + '. ' : ''}<span class="none">No Mohican name found in the sources.</span></p>`}<p><a href="#place-${p.id}" data-plcard="${p.id}">More about this place ↓</a></p></div>`;
+    return `<div class="pl-pop"><h4>${esc(p.en)}</h4>${p.names.length ? p.names.slice(0, 2).map((n) => `<p><span class="mh">${esc(n.f)}</span>${n.m ? ` ${plQ(n.m)}` : ' <span class="none">no meaning given</span>'}<br><small>${esc(n.src)}${n.k === 'mi' ? ' (Miles)' : ''}</small></p>`).join('') + (p.names.length > 2 ? `<p><small>and ${p.names.length - 2} more below the map</small></p>` : '') : `<p>${p.year ? esc(p.year) + '. ' : ''}<span class="none">No Mohican name found in the sources.</span></p>`}<p><a href="#place-${p.id}" data-plcard="${p.id}">More about this place ↓</a></p></div>`;
   }
-  const PL_BOUNDS = { home: [[40.6, -74.3], [42.8, -73.05]], west: [[39.6, -89.6], [45.3, -72.8]] };
+  const PL_LEFT = new Set(['larrywaug', 'albany', 'coxsackie']);
+  const PL_BOUNDS = { home: [[40.55, -74.25], [42.75, -72.7]], west: [[39.6, -89.6], [45.3, -72.8]] };
   async function plDraw() {
     if (plv.map) return;
     let L;
@@ -3297,8 +3299,8 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     PL.places.forEach((p) => {
       const w = !p.names.length;
       const label = w ? esc(p.en.split(',')[0]) : `<span class="mh">${esc(p.names[0].f)}</span>`;
-      const icon = L.divIcon({ className: '', html: `<div class="pl-pin${w ? ' w' : ''}" data-pin="${p.id}"></div><span class="pl-lab">${label}</span>`, iconSize: [18, 18], iconAnchor: [9, 9], popupAnchor: [0, -8] });
-      const m = L.marker(p.ll, { icon, title: p.en, alt: p.en, riseOnHover: true }).addTo(map).bindPopup(plPop(p), { maxWidth: 280, autoPanPaddingTopLeft: [10, 10] });
+      const icon = L.divIcon({ className: '', html: `<div class="pl-pin${w ? ' w' : ''}" data-pin="${p.id}"></div><span class="pl-lab${PL_LEFT.has(p.id) ? ' l' : ''}">${label}</span>`, iconSize: [18, 18], iconAnchor: [9, 9], popupAnchor: [0, -8] });
+      const m = L.marker(p.ll, { icon, title: p.en, alt: p.en, riseOnHover: true }).addTo(map).bindPopup(plPop(p), { maxWidth: 260, autoPanPadding: [16, 16] });
       m.on('click', () => plSelect(p.id, false));
       plv.pins[p.id] = m;
     });
@@ -3325,8 +3327,9 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       const v = p.area === 'home' ? 'home' : 'west';
       document.querySelectorAll('[data-plv]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.plv === v)));
       plv.view = v;
+      plv.map.closePopup();
+      plv.map.once('moveend', () => plv.pins[id].openPopup());
       plv.map.flyTo(p.ll, Math.max(plv.map.getZoom(), p.area === 'home' ? 10 : 7.5), { duration: 0.6 });
-      plv.pins[id].openPopup();
     }
   }
   function showPlaces(id) {
