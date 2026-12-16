@@ -59,6 +59,22 @@
 .phr .parts a { font-family: var(--font-mh); font-weight: 700; color: var(--river); }
 .phr .parts .none { color: var(--ochre); }
 .phr h3 { font-size: 1rem; margin: 0 0 8px; }
+.phr .pkey { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 0.9rem; color: var(--muted); }
+.phr .pkey button { font: inherit; font-size: 0.88rem; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 5px 12px; min-height: 34px; cursor: pointer; }
+.phr .pkey button::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--gc); }
+.phr .pgroup { --gc: var(--river); --gs: var(--river-soft); border-left: 6px solid var(--gc); scroll-margin-top: calc(var(--header-h, 0px) + 12px); }
+.phr .pkey .g-full, .phr .g-full { --gc: var(--river); --gs: var(--river-soft); }
+.phr .pkey .g-near, .phr .g-near { --gc: var(--muted); --gs: var(--paper); }
+.phr .pkey .g-rel, .phr .g-rel { --gc: var(--ochre); --gs: var(--ochre-soft); }
+.phr .g-miss { --gc: var(--ochre); --gs: var(--ochre-soft); background: var(--ochre-soft); }
+.phr .g-rel { border-left-style: dashed; }
+.phr .ghead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.phr .gbadge { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gc); background: var(--gs); border: 1px solid var(--gc); border-radius: 999px; padding: 3px 10px; }
+.phr .gcount { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+.phr .gtitle { font-family: var(--font-mh); font-size: 1.3rem; line-height: 1.25; margin: 0 0 4px; text-wrap: balance; }
+.phr .g-miss .gtitle { color: var(--ochre); }
+.phr .rwl { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
+.phr .rwl span { background: var(--ochre-soft); color: var(--ink); border-radius: 6px; padding: 0 7px; font-size: 0.88rem; }
 
 /* effrtlss imprint: a quiet "from effrtlss" mark in the About page and at the foot of every page (added Dec 15, see CHANGES.md) */
 .from-effrtlss { display: flex; gap: 16px; align-items: center; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--rule); }
@@ -845,12 +861,13 @@ ul.bib b { font-weight: 600; }
         <h3>What it searches</h3>
         <p>The example sentences in Shubinski’s lexicon: 2,765 different sentences, each with its English and the source it came from. They are shown word for word, with the lexicon’s own spelling and English.</p>
 
-        <h3>Three kinds of answer</h3>
+        <h3>Three kinds of answer, each in its own card</h3>
         <dl class="keys">
-          <dt>Matches</dt><dd>Sentences whose English has every word of your phrase that matters. The closest come first.</dd>
-          <dt>Near</dt><dd>Sentences that share some of your words.</dd>
-          <dt>Related</dt><dd>Sentences found through words close in meaning to yours, under the heading “Related sentences”. They say something else, so they are not a translation of your phrase, but they show how Mohican talks about the same thing.</dd>
+          <dt>Every word</dt><dd>Sentences whose English has every word of your phrase that matters. The closest come first.</dd>
+          <dt>Some of your words</dt><dd>Sentences that share some of your words, not all of them.</dd>
+          <dt>Related words</dt><dd>Sentences found through words close in meaning to yours, under the heading “Related sentences”. They say something else, so they are not a translation of your phrase, but they show how Mohican talks about the same thing.</dd>
         </dl>
+        <p>Each kind has its own colored edge and label, and a short key at the top of the results counts them and jumps to each one, so it is always clear where one kind ends and the next begins.</p>
 
         <h3>How the related words were chosen</h3>
         <p>The first version used a short list of 177 related words, picked by hand. It helped with 31 of 50 test phrases. The new list was built by computer and then checked by hand:</p>
@@ -2984,12 +3001,18 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     const isMh = /[^\x00-\x7f]/.test(clean) || res.some((r) => r.mhHit);   // a Mahican word or sentence: show only sentences that hold it
     const full = res.filter((r) => r.full), near = isMh && full.length ? [] : res.filter((r) => !r.full).slice(0, Math.max(0, 8 - full.length));
     const li = (r) => `<li><div class="smh">${esc(r.s.mh)}</div><p class="sen">${phHighlight(r.s.en, keys.concat(relKeys))}</p><div class="smeta">${r.s.src ? esc(r.s.src) + ' · ' : ''}in ${r.s.ents.slice(0, 3).map((n) => `<a href="#w-${n}">${esc(E[n].hw)}</a>`).join(', ')}</div></li>`;
-    let html = '<section class="pcard">';
-    if (full.length) html += `<p class="verdict">${full.length === 1 ? 'One sentence in the lexicon has' : full.length + ' sentences in the lexicon have'} every word you asked about.</p><p class="sub">Check that its meaning matches what you want to say.</p><ul class="sents">${full.slice(0, 8).map(li).join('')}</ul>`;
-    else html += `<p class="verdict miss">No sentence in the lexicon says “${esc(clean)}”.</p><p class="sub">Nothing is put together here, so there is no answer for the whole phrase. ${near.length ? 'These real sentences come closest:' : 'No sentence shares any of its words.'}</p>`;
-    if (near.length) html += `${full.length ? '<h3 style="margin-top:16px">Close, but not every word</h3>' : ''}<ul class="sents">${near.map(li).join('')}</ul>`;
-    if (rel.length) html += `<h3 style="margin-top:16px">Related sentences</h3><p class="sub">Near matches found through related words (${esc(relWords.join(', '))}). They say something else, so they are not a translation of your phrase.</p><ul class="sents">${rel.map(li).join('')}</ul>`;
-    html += '</section>';
+    // each kind of result in its own card, with a key at the top (Joel, 16 Dec)
+    const fullShown = full.slice(0, 8), n = (k) => `${k} ${k === 1 ? 'sentence' : 'sentences'}`;
+    const grp = (cls, id, badge, title, sub, list) => `<section class="pcard pgroup ${cls}" id="${id}"><div class="ghead"><span class="gbadge">${badge}</span><span class="gcount">${n(list.length)}</span></div><h3 class="gtitle">${title}</h3><p class="sub">${sub}</p><ul class="sents">${list.map(li).join('')}</ul></section>`;
+    const key = [];
+    if (fullShown.length) key.push(['g-full', 'ph-full', `${fullShown.length} with every word`]);
+    if (near.length) key.push(['g-near', 'ph-near', `${near.length} with some words`]);
+    if (rel.length) key.push(['g-rel', 'ph-rel', `${rel.length} related`]);
+    let html = key.length > 1 ? `<nav class="pkey" aria-label="Kinds of result">Found: ${key.map(([c, id, t]) => `<button type="button" class="${c}" data-go="${id}">${t}</button>`).join('')}</nav>` : '';
+    if (fullShown.length) html += grp('g-full', 'ph-full', 'Every word', `${fullShown.length === 1 ? 'One sentence in the lexicon has' : fullShown.length + ' sentences in the lexicon have'} every word you asked about`, 'Check that the meaning matches what you want to say.', fullShown);
+    else html += `<section class="pcard pgroup g-miss"><div class="ghead"><span class="gbadge">No exact match</span></div><h3 class="gtitle">No sentence in the lexicon says “${esc(clean)}”</h3><p class="sub">Nothing is put together here, so there is no answer for the whole phrase. ${near.length || rel.length ? 'The cards below are real sentences that come close.' : 'No sentence shares any of its words.'}</p></section>`;
+    if (near.length) html += grp('g-near', 'ph-near', 'Some of your words', fullShown.length ? 'Close, but not every word' : 'The closest sentences', 'These share some of the words you asked about, not all of them.', near);
+    if (rel.length) html += grp('g-rel', 'ph-rel', 'Related words', 'Related sentences', `Found through related words: <span class="rwl">${relWords.map((w) => `<span>${esc(w)}</span>`).join('')}</span>. They say something else, so they are not a translation of your phrase.`, rel);
     // the dictionary's own entries for each word of the phrase, and the words it has no entry for
     const ent = (x) => `<a href="#w-${x.e.i}">${esc(x.e.hw)}</a> <span class="smeta">${esc(x.e.senses.slice(0, 2).join('; ') || x.e.gloss)}</span>`;
     const words = [...new Set(clean.toLowerCase().split(/[\s,.;:!?"“”()]+/).map((w) => w.replace(/^'+|'+$/g, '')).filter((w) => w && !PH_STOP.has(w.replace(/'s$|'/g, ''))))].slice(0, 6);
@@ -3005,6 +3028,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
   $('phrTries').innerHTML = ['I am glad to see you', 'Happy birthday', 'Where are you going?', 'Good night', 'I am hungry', 'Thank you'].map((t) => `<button type="button">${esc(t)}</button>`).join('');
   $('phrTries').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; $('phrQ').value = b.textContent; phRender(b.textContent); });
   $('phrForm').addEventListener('submit', (ev) => { ev.preventDefault(); phRender($('phrQ').value); });
+  $('phrOut').addEventListener('click', (ev) => { const b = ev.target.closest('[data-go]'); if (!b) return; const t = $(b.dataset.go); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 
   // Routing: "#w-12" opens an entry, "#practice" and "#guide" switch views.
   function route() {

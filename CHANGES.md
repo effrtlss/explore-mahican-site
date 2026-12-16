@@ -10,6 +10,8 @@ Joel said "Add it" to putting the Phrases page on this site. Added to `index.htm
 
 The site's own changes were kept (Mohican wording, effrtlss imprint and links); the new text uses "Mohican" too, and the lexicon's title keeps "Mahican". Build scripts and the build log are in the Mohican project folder (`explore-mohican/phrases-search/`) and in Joel's Drive (Mohican language project › Explore Mohican › Phrases search). To redo this after a re-sync: `build/merge_site.py`, then `build/patch_page.py`, `build/patch_about.py` and `build/site_wording.py`.
 
+Same day, at Joel's request ("This section was not differentiated enough"): each kind of Phrases result now has its own card, with a colored edge, a label (Every word, Some of your words, Related words), a count and a title, and a key at the top that jumps to each card (`build/patch_groups.py`, run after `patch_about.py`).
+
 ## 2026-12-15: name changed to Explore Mohican
 
 Joel asked for the site's name to be "Explore Mohican". Three places in `index.html` changed from "Explore Mahican" to "Explore Mohican": the browser tab title (`<title>`), the main heading (`<h1>`), and the text of the "Explore Mohican ↗" link in the map. Nothing else changed: the word Mahican in the dictionary, the tagline ("Mahican–English") and the lexicon's own title were left as they are.
