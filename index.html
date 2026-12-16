@@ -564,8 +564,8 @@ ul.bib b { font-weight: 600; }
         <p id="tagline">Mohican–English · from Robert Shubinski’s Mahican-English Lexicon</p>
       </div>
       <nav class="tabs" aria-label="Sections">
-        <a href="#" data-view="dict">Dictionary</a>
         <a href="#phrases" data-view="phrases">Phrases</a>
+        <a href="#dictionary" data-view="dict">Dictionary</a>
         <a href="#practice" data-view="practice">Practice</a>
         <a href="#talk" data-view="talk">Talk</a>
         <a href="#learn" data-view="learn">Learn</a>
@@ -2259,13 +2259,13 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       if (j == null && !(miles && /\p{Lu}{2}/u.test(t))) return;                   // word parts (n-, -iinskah) stay as text
       const a = document.createElement('a'); a.className = 'xlink';
       if (j != null) a.href = '#w-' + j;
-      else { a.href = '#'; a.dataset.search = t; a.title = 'Search the dictionary for this spelling'; }   // not matched to an entry: the search shows where Miles lists it
+      else { a.href = '#dictionary'; a.dataset.search = t; a.title = 'Search the dictionary for this spelling'; }   // not matched to an entry: the search shows where Miles lists it
       el.replaceWith(a); a.appendChild(el);
     });
   }
   document.addEventListener('click', (ev) => {
     const a = ev.target.closest('a[data-search]'); if (!a) return;
-    ev.preventDefault(); location.hash = ''; const q = $('q'); q.value = a.dataset.search; q.dispatchEvent(new Event('input', { bubbles: true })); window.scrollTo({ top: 0 });
+    ev.preventDefault(); location.hash = 'dictionary'; const q = $('q'); q.value = a.dataset.search; q.dispatchEvent(new Event('input', { bubbles: true })); window.scrollTo({ top: 0 });
   });
   function countLearn() {
     document.querySelectorAll('#view-learn details.lsec').forEach((d) => {
@@ -2600,7 +2600,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     const e = prac.card;
     if (!e && prac.src === 'my' && !q.total) {
       $('card').innerHTML = `<div class="tag">My words is empty</div><p>Open any word in the dictionary and tap <b>+ Add to my flashcard deck</b> under the headword. Your words will show up here.</p>
-        <div class="card-actions"><a class="btn" href="#">Go to the dictionary</a></div>`;
+        <div class="card-actions"><a class="btn" href="#dictionary">Go to the dictionary</a></div>`;
       return;
     }
     if (!e && prac.src !== 'all') {
@@ -3033,7 +3033,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
   // Routing: "#w-12" opens an entry, "#practice" and "#guide" switch views.
   function route() {
     const h = location.hash.slice(1);
-    const view = h === 'practice' ? 'practice' : (h === 'talk' || h.startsWith('talk-')) ? 'talk' : (h === 'map' || /^map-\d+$/.test(h)) ? 'map' : (h === 'guide' || h.startsWith('guide-')) ? 'guide' : (h === 'learn' || h.startsWith('learn-')) ? 'learn' : (h === 'lab' || /^lab-\d+$/.test(h)) ? 'lab' : h === 'phrases' ? 'phrases' : 'dict';
+    const view = h === 'practice' ? 'practice' : (h === 'talk' || h.startsWith('talk-')) ? 'talk' : (h === 'map' || /^map-\d+$/.test(h)) ? 'map' : (h === 'guide' || h.startsWith('guide-')) ? 'guide' : (h === 'learn' || h.startsWith('learn-')) ? 'learn' : (h === 'lab' || /^lab-\d+$/.test(h)) ? 'lab' : (h === 'dictionary' || /^w-\d+$/.test(h)) ? 'dict' : 'phrases';
     $('view-dict').hidden = view !== 'dict';
     $('view-phrases').hidden = view !== 'phrases';
     $('view-practice').hidden = view !== 'practice';
@@ -3124,12 +3124,12 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     if (tb) {
       $('q').value = ''; state.q = '';
       setTopic(tb.dataset.topic);
-      if (/^#w-/.test(location.hash)) location.hash = '';
+      if (/^#w-/.test(location.hash)) location.hash = 'dictionary';
       window.scrollTo({ top: 0 });
       return;
     }
     if (ev.target.closest('[data-back]')) {
-      if (history.length > 1 && /^#w-/.test(location.hash)) history.back(); else location.hash = '';
+      if (history.length > 1 && /^#w-/.test(location.hash)) history.back(); else location.hash = 'dictionary';
       return;
     }
     const cp = ev.target.closest('[data-copy]');
@@ -3168,7 +3168,8 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
   // With nothing earlier in this visit (the page opened straight onto a view), Back goes up a level instead:
   // a conversation to the list of conversations, an entry or any other tab to the start page.
   function upFrom(h) {
-    if (!h) return null;
+    if (!h || h === 'phrases') return null;
+    if (/^w-\d+$/.test(h)) return 'dictionary';
     if (/^talk-/.test(h)) return 'talk';
     if (/^map-\d+$/.test(h)) return 'map';
     if (/^guide-/.test(h)) return 'guide';
