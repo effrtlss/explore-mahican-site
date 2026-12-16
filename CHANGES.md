@@ -69,7 +69,7 @@ after any re-sync from the artifact.
 ## Dec 15: effrtlss mark
 Added effrtlss-logo.png (Joel's red logo from Drive), a "from effrtlss" block at the end of
 About this data, and a small footer ("A free project from effrtlss"), both linking to
-effrtlss.one. CSS is the block marked "effrtlss imprint". Links use http://effrtlss.one/
+effrtlss.one. CSS is the block marked "effrtlss imprint". Links use https://effrtlss.one/ (since Dec 16, when its certificate arrived)
 until its HTTPS certificate is ready; switch them to https then. Re-apply after any re-sync.
 
 ## Dec 15: links to effrtlss classics
