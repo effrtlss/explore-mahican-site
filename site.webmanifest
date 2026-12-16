@@ -1,0 +1,12 @@
+{
+  "name": "Explore Mohican",
+  "short_name": "Explore Mohican",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#F2F6F5",
+  "theme_color": "#0B6870",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
