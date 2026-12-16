@@ -65,3 +65,6 @@ Added an "effrtlss classics ↗" item at the end of the main tabs and a second l
 "New to Mohican?" on the Dictionary home that opens the Native Voices page
 (effrtlss.one/#mohican-history). Styled in ochre (CSS block "links to effrtlss classics").
 http links for now; switch to https with the others once the certificate is ready.
+
+## 16 Dec 2026: plain page names
+- Learn is now "First words" and Talk is now "Conversations", in the top row, the phone bar and the More list, each with a big heading on its page like Flash cards.
