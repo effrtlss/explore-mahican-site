@@ -3241,10 +3241,11 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
   const plv = { map: null, L: null, pins: {}, view: 'home', loading: null, sel: '' };
   const plById = new Map(PL.places.map((p) => [p.id, p]));
   const plKind = { sh: 'Shubinski’s 2024 lexicon', mi: 'Lion G. Miles, Mohican Dictionary', web: '' };
+  const plQ = (m) => /^[“"]/.test(m) ? esc(m) : `“${esc(m)}”`;
   function plName(n) {
     const f = n.w != null ? `<a href="#w-${n.w}">${esc(n.f)}</a>` : n.k === 'mi' ? `<a href="#dictionary" data-search="${esc(n.f)}" title="See where Miles lists this spelling">${esc(n.f)}</a>` : esc(n.f);
     const who = n.k === 'mi' ? `<b>${esc(n.src)}</b>, as listed in Lion G. Miles’s <i>Mohican Dictionary</i>` : `<b>${esc(n.src)}</b>`;
-    return `<li><div class="pl-f">${f}</div>${n.m ? `<p class="pl-m">“${esc(n.m)}”</p>` : '<p class="pl-m none">No meaning given in the source.</p>'}<div class="pl-s">${who}${n.note ? ` · ${esc(n.note)}` : ''}</div></li>`;
+    return `<li><div class="pl-f">${f}</div>${n.m ? `<p class="pl-m">${plQ(n.m)}</p>` : '<p class="pl-m none">No meaning given in the source.</p>'}<div class="pl-s">${who}${n.note ? ` · ${esc(n.note)}` : ''}</div></li>`;
   }
   function plCard(p) {
     const w = !p.names.length;
@@ -3275,7 +3276,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     return plv.loading;
   }
   function plPop(p) {
-    return `<div class="pl-pop"><h4>${esc(p.en)}</h4>${p.names.length ? p.names.slice(0, 3).map((n) => `<p><span class="mh">${esc(n.f)}</span>${n.m ? ` “${esc(n.m)}”` : ' <span class="none">no meaning given</span>'}<br><small>${esc(n.src)}${n.k === 'mi' ? ' (Miles)' : ''}</small></p>`).join('') + (p.names.length > 3 ? `<p><small>and ${p.names.length - 3} more below the map</small></p>` : '') : `<p>${p.year ? esc(p.year) + '. ' : ''}<span class="none">No Mohican name found in the sources.</span></p>`}<p><a href="#place-${p.id}" data-plcard="${p.id}">More about this place ↓</a></p></div>`;
+    return `<div class="pl-pop"><h4>${esc(p.en)}</h4>${p.names.length ? p.names.slice(0, 3).map((n) => `<p><span class="mh">${esc(n.f)}</span>${n.m ? ` ${plQ(n.m)}` : ' <span class="none">no meaning given</span>'}<br><small>${esc(n.src)}${n.k === 'mi' ? ' (Miles)' : ''}</small></p>`).join('') + (p.names.length > 3 ? `<p><small>and ${p.names.length - 3} more below the map</small></p>` : '') : `<p>${p.year ? esc(p.year) + '. ' : ''}<span class="none">No Mohican name found in the sources.</span></p>`}<p><a href="#place-${p.id}" data-plcard="${p.id}">More about this place ↓</a></p></div>`;
   }
   const PL_BOUNDS = { home: [[40.6, -74.3], [42.8, -73.05]], west: [[39.6, -89.6], [45.3, -72.8]] };
   async function plDraw() {
@@ -3283,8 +3284,12 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     let L;
     try { L = await plLoadLeaflet(); } catch (err) { $('plMap').innerHTML = '<p class="pl-fallback">The map could not load here. Every place and name is listed below.</p>'; return; }
     if (plv.map) return;
+    try { plBuild(L); } catch (err) { plv.map = null; $('plMap').innerHTML = '<p class="pl-fallback">The map could not be drawn here (' + esc(String(err && err.message || err)) + '). Every place and name is listed below.</p>'; }
+  }
+  function plBuild(L) {
     const map = L.map('plMap', { zoomSnap: 0.25, minZoom: 4, maxZoom: 12, maxBounds: [[33, -100], [52, -62]], attributionControl: true, worldCopyJump: false });
     map.attributionControl.setPrefix(false).addAttribution('Outlines: Natural Earth');
+    map.fitBounds(PL_BOUNDS[plv.view], { animate: false, padding: [12, 12] });
     L.geoJSON({ type: 'FeatureCollection', features: PLGEO.states.map((x) => ({ type: 'Feature', properties: {}, geometry: x.g })) }, { className: 'pl-land', interactive: false }).addTo(map);
     L.geoJSON({ type: 'FeatureCollection', features: PLGEO.lakes.map((x) => ({ type: 'Feature', properties: {}, geometry: x.g })) }, { className: 'pl-lake', interactive: false }).addTo(map);
     PLGEO.rivers.forEach((x) => L.geoJSON(x.g, { className: 'pl-riv' + (x.big ? ' big' : ''), interactive: false, weight: x.big ? 2.2 : 1.2 }).addTo(map));
