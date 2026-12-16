@@ -14,6 +14,8 @@ Same day, at Joel's request ("This section was not differentiated enough"): each
 
 Same day, Joel: Phrases should be "the first/home/default page", with the Dictionary second. Phrases is now the first tab and what the site opens on (an empty address or `#phrases`); the Dictionary moved to `#dictionary` (entries stay at `#w-N`). Every link and button that went back to the dictionary list now goes to `#dictionary`, and Back from an entry opened directly goes up to the dictionary list (`build/patch_home.py`, run after `patch_groups.py`).
 
+Same day, Joel picked a bottom bar for phones. On screens up to 700px wide the top row of tabs is hidden and a bar fixed to the bottom shows Phrases, Dictionary, Learn, Flash cards and More, each with an icon and label, the current page highlighted. More opens a list: Talk, Mind Map, Voice Lab, About and effrtlss classics. Wider screens keep one row of every page under the title. "Practice" is now labelled "Flash cards", and its page opens with a big "Flash cards" heading and a one-line how-to. The text-size buttons sit beside the title whenever the top row is hidden (`build/patch_nav.py`, run after `patch_home.py`).
+
 ## 2026-12-15: name changed to Explore Mohican
 
 Joel asked for the site's name to be "Explore Mohican". Three places in `index.html` changed from "Explore Mahican" to "Explore Mohican": the browser tab title (`<title>`), the main heading (`<h1>`), and the text of the "Explore Mohican ↗" link in the map. Nothing else changed: the word Mahican in the dictionary, the tagline ("Mahican–English") and the lexicon's own title were left as they are.
