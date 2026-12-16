@@ -1,0 +1,5 @@
+# Explore Mohican: all pages may be read by search engines.
+User-agent: *
+Allow: /
+
+Sitemap: https://mohican.effrtlss.one/sitemap.xml

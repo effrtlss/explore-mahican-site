@@ -1,5 +1,16 @@
 # Changes
 
+## 2026-12-16: ready for search engines
+
+Joel asked for both sites to be set up so search engines can find them. Added:
+
+- **Page info in `<head>`** (block marked `search-setup`): title "Explore Mohican · Mohican–English dictionary", a description, the canonical address `https://mohican.effrtlss.one/`, share-preview tags (Open Graph and X/Twitter) with `og-image.jpg`, and schema.org data (WebSite, the effrtlss organization, and the dictionary as a DefinedTermSet based on Shubinski's lexicon and Miles's dictionary). `<html lang="en">` added. The old `<title>` line at the top of `<body>` moved into `<head>`.
+- **A `<noscript>` summary** right after `<body>`: what the site is, for search engines and browsers without JavaScript. People with JavaScript never see it.
+- **Joel's purpose statement** as the first thing on the About page (`#guide-purpose`), "as written" (Joel, Dec 16): "Explore Mohican is a language preservation and presentation site. …"
+- **`robots.txt`**, **`sitemap.xml`**, **`og-image.jpg`** (1200×630 share preview) and an IndexNow key file (`0bea…af6.txt`) for Bing and other engines.
+
+Script: `patch_mohican.py` in the Mohican project folder (`explore-mohican/search-setup/`). It is safe to run again and re-applies all of the above after any re-sync from the artifact.
+
 ## 2026-12-16: Phrases page added
 
 Joel said "Add it" to putting the Phrases page on this site. Added to `index.html`, from the Explore Mahican artifact (version 1797388446-42b8):
