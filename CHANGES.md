@@ -1,5 +1,15 @@
 # Changes
 
+## 2026-12-16: Phrases page added
+
+Joel said "Add it" to putting the Phrases page on this site. Added to `index.html`, from the Explore Mahican artifact (version 1797388446-42b8):
+
+- **Phrases tab and view** ("How do I say…?"): finds the lexicon's own example sentences for an English or Mohican phrase, with related sentences under their own heading. No AI, nothing sent anywhere, nothing made up.
+- **Related-words list** (5,508 English words, 325 irregular word forms, 45 sayings), built offline from WordNet, wordfreq and spaCy word vectors, stored in the page.
+- **About section** "How the Phrases page was made" (`#guide-phrases`), linked from the Phrases page and back.
+
+The site's own changes were kept (Mohican wording, effrtlss imprint and links); the new text uses "Mohican" too, and the lexicon's title keeps "Mahican". Build scripts and the build log are in the Mohican project folder (`explore-mohican/phrases-search/`) and in Joel's Drive (Mohican language project › Explore Mohican › Phrases search). To redo this after a re-sync: `build/merge_site.py`, then `build/patch_page.py`, `build/patch_about.py` and `build/site_wording.py`.
+
 ## 2026-12-15: name changed to Explore Mohican
 
 Joel asked for the site's name to be "Explore Mohican". Three places in `index.html` changed from "Explore Mahican" to "Explore Mohican": the browser tab title (`<title>`), the main heading (`<h1>`), and the text of the "Explore Mohican ↗" link in the map. Nothing else changed: the word Mahican in the dictionary, the tagline ("Mahican–English") and the lexicon's own title were left as they are.
