@@ -87,3 +87,8 @@ http links for now; switch to https with the others once the certificate is read
 - Saved words: "☆ Save word" on every entry (the old "Add to my flashcard deck" button, same storage key mh-mydeck, so earlier deck words carry over). New page #saved (top row "Saved", phone More list "Saved words"): list with Newest / A to Z, remove with Undo, "Practice as flash cards". Flash cards' "My words" deck is now "Saved words". Kept in the browser only; no accounts.
 - Place names: new page #places (top row after Mind Map, phone More list). A Leaflet 1.9.4 map (cdnjs) with no tiles: outlines are Natural Earth (public domain) embedded in the page. Homeland pins and journey-west stops, each place card listing names only as the lexicon or a writer in Miles's Mohican Dictionary spells them, with the source; meanings only where the source gives one. Journey dates from the Stockbridge-Munsee Community "Brief History". Deep links: #place-<id>.
 - Built with patch_saved_places.py (build log: Explore Mohican › Saved words and place names).
+
+## 17 Dec 2026: About sections easier to find
+- About page: the contents list at the top is now a card headed "On this page", numbered, two columns on wide screens and one on phones. Same eight sections and links.
+- Phone More menu: About's eight sections are listed under About, each one tap away. The menu scrolls if it is taller than the screen. Tapping the section you are already on scrolls back to it; the open section is highlighted.
+- Built with patch_about_nav.py (build log: /mnt/project-files/explore-mohican/about-nav/).
