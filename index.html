@@ -497,7 +497,7 @@ td.lab { color: var(--muted); white-space: nowrap; }
 .card .tag { font-size: 0.8rem; font-weight: 700; color: var(--river); text-transform: uppercase; letter-spacing: 0.06em; }
 .card .due-hint { color: var(--muted); font-size: 0.85rem; }
 .card-actions .btn { min-width: 9.5em; padding: 10px 14px; }
-.card-actions:has([data-p="hard"]) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.card-actions:has([data-p="hard"]) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; justify-self: stretch; }
 .card-actions:has([data-p="hard"]) .btn { min-width: 0; justify-content: center; text-align: center; flex-direction: column; gap: 0; padding: 10px 6px; min-height: 56px; }
 @media (max-width: 520px) { .card-actions:has([data-p="hard"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .card-actions .btn small { display: block; font-weight: 400; font-size: 0.8rem; opacity: 0.85; }
@@ -3655,7 +3655,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       ${s.hard.length ? `<ul class="hard-list">${s.hard.map((h) => { const e = h.sent ? null : entryOf(h.hw);
         return `<li>${e ? `<a href="#w-${e.i}">${esc(shownHw(e))}</a><span class="gl2">${esc(sensesText(e))}</span>` : `<span class="mh">${esc(h.hw)}</span>`}<span class="miss">missed ${h.miss} of ${h.n}</span></li>`; }).join('')}</ul>`
         : '<p class="stat-note">No missed cards yet. Words you miss most often will show up here.</p>'}
-      <p class="stat-note">A word counts as <b>learned</b> once its next review is a week or more away, which takes a few right answers in a row on different days. Tapping Again shortens its next gap. Deck progress, words studied, answers and hardest cards count only the ${dirName} direction; switch direction above to see the other. Right answers by direction and study days count both. Everything here is kept in this browser and goes into your progress file.</p>`;
+      <p class="stat-note">A word counts as <b>learned</b> once its next review is a week or more away. Tapping Again shortens its next gap. Deck progress, words studied, answers and hardest cards count only the ${dirName} direction; switch direction above to see the other. Right answers by direction and study days count both. Everything here is kept in this browser and goes into your progress file.</p>`;
   }
   $('statsBox').addEventListener('toggle', () => { if ($('statsBox').open) renderStatsPanel(); });
   function renderCard(q) {
@@ -3674,7 +3674,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       return;
     }
     if (!e) {
-      $('card').innerHTML = `<div class="tag">All done for today</div><p>No cards are due. Come back tomorrow, or add more new words per day below.</p>
+      $('card').innerHTML = `<div class="tag">All done for today</div><p>No cards are due. Come back tomorrow, or add more new words a day above.</p>
         <div class="card-actions"><button class="btn" data-p="extra">Learn 5 more new words</button></div>`;
       return;
     }
