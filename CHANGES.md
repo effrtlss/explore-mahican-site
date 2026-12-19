@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-19: Your stats fits an iPhone screen (Joel's screenshots)
+
+On iPhone Safari the 30-day strip (30 boxes in a grid) came out wider than the screen, which made the whole Your stats panel scroll sideways and cut off its right column. The strip is now one SVG that scales to the width it is given, and the stats boxes may shrink and wrap long words. Script: `explore-mohican/flashcard-fixes/patch_strip_fit.py` in the project files.
+
 ## 2026-12-19: a tidier top on Flash cards (Joel: "Tidy it")
 
 - **Decks in one row**: on a phone the five deck choices sit in one row you can swipe sideways (they were two rows, with Mind map alone).
