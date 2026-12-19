@@ -522,8 +522,11 @@ td.lab { color: var(--muted); white-space: nowrap; }
 .card .due-hint { color: var(--muted); font-size: 0.85rem; }
 .card-actions .btn { min-width: 9.5em; padding: 10px 14px; }
 .card-actions:has([data-p="hard"]) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; justify-self: stretch; }
-.card-actions:has([data-p="hard"]) .btn { min-width: 0; justify-content: center; text-align: center; flex-direction: column; gap: 0; padding: 10px 6px; min-height: 56px; }
-@media (max-width: 520px) { .card-actions:has([data-p="hard"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card-actions:has([data-p="hard"]) .btn { min-width: 0; justify-content: center; text-align: center; flex-direction: column; gap: 0; padding: 8px 4px; min-height: 54px; white-space: nowrap; }
+/* study screen: a smaller voice note, and the four answers kept in view at the bottom of the screen while the card scrolls */
+#view-practice[data-mode="study"] .card .hear-note { font-size: 0.72rem; text-transform: none; letter-spacing: 0; font-weight: 600; }
+#view-practice[data-mode="study"] .card-actions:has([data-p="hard"]) { position: sticky; bottom: 8px; z-index: 2; background: var(--surface); padding: 8px 0 4px; }
+@media (max-width: 700px) { #view-practice[data-mode="study"] .card-actions:has([data-p="hard"]) { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); } }
 .card-actions .btn small { display: block; font-weight: 400; font-size: 0.8rem; opacity: 0.85; }
 .srs-more { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 12px 18px; }
 .srs-more summary { cursor: pointer; font-weight: 600; color: var(--river); }
@@ -3720,7 +3723,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       ? `<div class="big">${esc(sensesText(e))}</div>`
       : `<div class="big mh">${esc(e.hw)}</div>${cardHear(e)}`;
     const nx = fsrsNext(srs.cards[keyOf(e)], today());
-    const days = (n) => n === 0 ? 'in a few minutes' : n === 1 ? 'tomorrow' : n < 45 ? `in ${n} days` : n < 365 ? `in ${Math.round(n / 30)} months` : `in ${(n / 365).toFixed(n < 3650 ? 1 : 0).replace(/\.0$/, '')} years`;
+    const days = (n) => n === 0 ? 'soon' : n === 1 ? '1 day' : n < 45 ? `${n} days` : n < 365 ? `${Math.round(n / 30)} mo` : `${(n / 365).toFixed(n < 3650 ? 1 : 0).replace(/\.0$/, '')} yr`;
     const tag = { new: e.sent ? 'New sentence' : 'New word', review: 'Review', again: 'Try again', extra: 'Extra practice' }[prac.kind] || '';
     $('card').innerHTML = `<div class="tag">${tag}</div><span class="chip">${esc(e.posLabel)}</span>${front}
       ${prac.shown ? `<div class="answer">${back}${e.exs.length ? `<div class="mh">${esc(e.exs[0][0])}</div><div class="due-hint">${esc(e.exs[0][1])}</div>` : ''}${e.sent
