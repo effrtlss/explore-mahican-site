@@ -529,7 +529,8 @@ td.lab { color: var(--muted); white-space: nowrap; }
 .card .due-hint { color: var(--muted); font-size: 0.85rem; }
 .card-actions .btn { min-width: 9.5em; padding: 10px 14px; }
 .card-actions:has([data-p="hard"]) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; justify-self: stretch; }
-.card-actions:has([data-p="hard"]) .btn { min-width: 0; justify-content: center; text-align: center; flex-direction: column; gap: 0; padding: 8px 4px; min-height: 54px; white-space: nowrap; }
+.card-actions:has([data-p="hard"]) .btn { min-width: 0; justify-content: center; text-align: center; flex-direction: column; gap: 0; padding: 8px 4px; min-height: 54px; white-space: normal; line-height: 1.15; font-size: 0.88rem; }
+.card-actions:has([data-p="hard"]) .btn small { white-space: nowrap; margin-top: 3px; }
 /* study screen: a smaller voice note, and the four answers kept in view at the bottom of the screen while the card scrolls */
 #view-practice[data-mode="study"] .card .hear-note { font-size: 0.72rem; text-transform: none; letter-spacing: 0; font-weight: 600; }
 #view-practice[data-mode="study"] .card-actions:has([data-p="hard"]) { position: sticky; bottom: 8px; z-index: 2; background: var(--surface); padding: 8px 0 4px; }
@@ -1515,7 +1516,7 @@ print-color-adjust: exact;
       <details class="srs-more setup-only" id="myDeckBox" hidden><summary id="myDeckSum">Words in my deck</summary><div id="myDeckList"></div></details>
       <details class="srs-more setup-only">
         <summary>How this works and your progress</summary>
-        <p>Cards come back on a schedule worked out by FSRS, the method Anki uses: each word gets its own gap, timed for when you are about to forget it. After you see the answer, tap <b>Again</b> if you missed it, <b>Hard</b> if it took effort, <b>Good</b> if you knew it, or <b>Easy</b> if it came at once. Again brings the word back in a few minutes; hard words come back sooner and easy ones stretch out to weeks and months. Each button shows when you will see the word next. Each day you get the cards that are due, plus a few new words. Tap <b>Stats</b> at the top to see how many words you have learned, how often you get them right, your streak and your hardest words.</p>
+        <p>Cards come back on a schedule worked out by FSRS, the method Anki uses: each word gets its own gap, timed for when you are about to forget it. After you see the answer, tap <b>Don’t know</b> if you didn’t remember it, <b>Hard to recall</b> if it took effort, <b>Got it</b> if you knew it, or <b>Too easy</b> if it came at once. Don’t know brings the word back a few cards later; hard words come back sooner and easy ones stretch out to weeks and months. Each button shows when you will see the word next. Each day you get the cards that are due, plus a few new words. Tap <b>Stats</b> at the top to see how many words you have learned, how often you get them right, your streak and your hardest words.</p>
         <p id="srsSaveNote"></p>
         <div class="srs-row">
           <button class="btn" id="srsExport">Save progress to a file</button>
@@ -1828,7 +1829,7 @@ print-color-adjust: exact;
         <p class="lede">The flash cards use <b>FSRS</b> (Free Spaced Repetition Scheduler), an open-source memory algorithm from the open-spaced-repetition project. It is the default scheduler in Anki.</p>
         <ul>
           <li><b>Each word gets its own gap.</b> FSRS keeps two numbers for every card: how long you are likely to remember it, and how hard it is for you. It brings the word back when you are about to forget it, aiming for you to still know it 9 times out of 10.</li>
-          <li><b>Your answers steer it.</b> After the answer, tap <b>Again</b>, <b>Hard</b>, <b>Good</b> or <b>Easy</b>. Each button shows when you will see the word next. Words you find hard come back sooner; words you know well stretch out to weeks and months.</li>
+          <li><b>Your answers steer it.</b> After the answer, tap <b>Don’t know</b>, <b>Hard to recall</b>, <b>Got it</b> or <b>Too easy</b>. Each button shows when you will see the word next. Words you find hard come back sooner; words you know well stretch out to weeks and months.</li>
           <li><b>It uses the standard settings</b> of FSRS version 5, which were worked out from millions of reviews by Anki users. Nothing is tuned to you and nothing leaves your device.</li>
         </ul>
         <a class="golink" href="#practice">Go to Flash cards →</a>
@@ -3678,7 +3679,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       <div class="stat-grid four">
         ${tile(fmt(s.words), `${pl(s.words, 'word', 'words')} studied${s.sents ? ` (and ${fmt(s.sents)} ${pl(s.sents, 'sentence', 'sentences')})` : ''}`)}
         ${tile(fmt(s.learned), pl(s.learned, 'word learned', 'words learned'))}
-        ${tile(`${pct(s.correct, s.answers)}%`, `answers right: ${fmt(s.correct)} right, ${fmt(s.missed)} Again`, pct(s.correct, s.answers))}
+        ${tile(`${pct(s.correct, s.answers)}%`, `answers right: ${fmt(s.correct)} right, ${fmt(s.missed)} Don’t know`, pct(s.correct, s.answers))}
         ${tile(fmt(s.answers), pl(s.answers, 'card answered in all', 'cards answered in all'))}
       </div>
       <h3>Right answers by direction</h3>
@@ -3697,7 +3698,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       ${s.hard.length ? `<ul class="hard-list">${s.hard.map((h) => { const e = h.sent ? null : entryOf(h.hw);
         return `<li>${e ? `<a href="#w-${e.i}">${esc(shownHw(e))}</a><span class="gl2">${esc(sensesText(e))}</span>` : `<span class="mh">${esc(h.hw)}</span>`}<span class="miss">missed ${h.miss} of ${h.n}</span></li>`; }).join('')}</ul>`
         : '<p class="stat-note">No missed cards yet. Words you miss most often will show up here.</p>'}
-      <p class="stat-note">A word counts as <b>learned</b> once its next review is a week or more away. Tapping Again shortens its next gap. Deck progress, words studied, answers and hardest cards count only the ${dirName} direction; switch direction on the Flash cards page to see the other. Right answers by direction and study days count both. Everything here is kept in this browser and goes into your progress file.</p>`;
+      <p class="stat-note">A word counts as <b>learned</b> once its next review is a week or more away. Tapping Don’t know shortens its next gap. Deck progress, words studied, answers and hardest cards count only the ${dirName} direction; switch direction on the Flash cards page to see the other. Right answers by direction and study days count both. Everything here is kept in this browser and goes into your progress file.</p>`;
   }
   $('pStatsBack').addEventListener('click', (ev) => { if (prac.cameFrom) { ev.preventDefault(); history.back(); } });
   function doneSum() {
@@ -3731,17 +3732,17 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       ? `<div class="big">${esc(sensesText(e))}</div>`
       : `<div class="big mh">${esc(e.hw)}</div>${cardHear(e)}`;
     const nx = fsrsNext(srs.cards[keyOf(e)], today());
-    const days = (n) => n === 0 ? 'soon' : n === 1 ? '1 day' : n < 45 ? `${n} days` : n < 365 ? `${Math.round(n / 30)} mo` : `${(n / 365).toFixed(n < 3650 ? 1 : 0).replace(/\.0$/, '')} yr`;
+    const days = (n) => n === 0 ? 'later today' : n === 1 ? 'tomorrow' : n < 45 ? `in ${n} days` : n < 365 ? `in ${Math.round(n / 30)} mo` : `in ${(n / 365).toFixed(n < 3650 ? 1 : 0).replace(/\.0$/, '')} yr`;
     const tag = { new: e.sent ? 'New sentence' : 'New word', review: 'Review', again: 'Try again', extra: 'Extra practice' }[prac.kind] || '';
     $('card').innerHTML = `<div class="tag">${tag}</div><span class="chip">${esc(e.posLabel)}</span>${front}
       ${prac.shown ? `<div class="answer">${back}${e.exs.length ? `<div class="mh">${esc(e.exs[0][0])}</div><div class="due-hint">${esc(e.exs[0][1])}</div>` : ''}${e.sent
         ? `<a href="#w-${e.ei}">The word: ${esc(E[e.ei].hw)}</a> · <a href="#talk-${esc(e.scenes[0])}">The conversation</a>`
         : `<a href="#w-${e.i}">Open full entry</a>`}</div>
         <div class="card-actions">
-          <button class="btn" data-p="again">Again<small>${days(0)}</small></button>
-          <button class="btn" data-p="hard">Hard<small>${days(nx[2].ivl)}</small></button>
-          <button class="btn solid" data-p="good">Good<small>${days(nx[3].ivl)}</small></button>
-          <button class="btn" data-p="easy">Easy<small>${days(nx[4].ivl)}</small></button></div>`
+          <button class="btn" data-p="again">Don’t know<small>${days(0)}</small></button>
+          <button class="btn" data-p="hard">Hard to recall<small>${days(nx[2].ivl)}</small></button>
+          <button class="btn solid" data-p="good">Got it<small>${days(nx[3].ivl)}</small></button>
+          <button class="btn" data-p="easy">Too easy<small>${days(nx[4].ivl)}</small></button></div>`
         : '<div class="card-actions"><button class="btn solid" data-p="show">Show answer</button></div>'}`;
   }
   function grade(how) {
