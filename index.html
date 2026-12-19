@@ -481,7 +481,14 @@ td.lab { color: var(--muted); white-space: nowrap; }
 /* Flash cards as three screens: setup, study, stats */
 #view-practice[data-mode="setup"] .study-only, #view-practice[data-mode="setup"] .stats-only,
 #view-practice[data-mode="study"] .setup-only, #view-practice[data-mode="study"] .stats-only,
-#view-practice[data-mode="stats"] .setup-only, #view-practice[data-mode="stats"] .study-only { display: none !important; }
+#view-practice[data-mode="stats"] .setup-only, #view-practice[data-mode="stats"] .study-only,
+#view-practice[data-mode="study"] .nostudy { display: none !important; }
+/* Cards | Stats switch at the top of Flash cards */
+.pmode { display: flex; border: 1.5px solid var(--rule); border-radius: 12px; overflow: hidden; }
+.pmode a { flex: 1 1 0; text-align: center; padding: 10px 12px; font-weight: 700; font-size: 0.95rem; color: var(--muted); text-decoration: none; }
+.pmode a + a { border-left: 1.5px solid var(--rule); }
+.pmode a[aria-current="page"] { background: var(--river); color: var(--surface); }
+.pmode a:focus-visible { outline: 2px solid var(--river); outline-offset: -4px; }
 #srsStats { display: none; }
 .pstart { display: grid; gap: 8px; }
 .pstart-btn { display: flex; justify-content: center; text-align: center; font-size: 1.15rem; padding: 14px 18px; min-height: 54px; text-decoration: none; }
@@ -1463,6 +1470,7 @@ print-color-adjust: exact;
     </div>
 
     <div id="view-practice" class="practice" hidden data-mode="setup">
+      <nav class="pmode nostudy" aria-label="Flash cards"><a href="#practice" id="pmCards">Cards</a><a href="#practice-stats" id="pmStats">Stats</a></nav>
       <div class="ptitle setup-only"><span class="ptitle-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="3.5" width="12" height="15" rx="2"/><path d="M4.5 6.5v12a2 2 0 0 0 2 2h9"/><path d="M11 9.5h5M11 12.5h3"/></svg></span><div><h2>Flash cards</h2>
         <p>See a word, try to remember it, then tap <b>Show answer</b>. Words you miss come back soon; words you know come back days later.</p>
         <p class="fsrs-note">Scheduled with <b>FSRS</b>, the open memory algorithm Anki uses, so each word comes back around when you are about to forget it. <a href="#guide-flashcards">How it works</a></p></div></div>
@@ -1502,12 +1510,12 @@ print-color-adjust: exact;
       </div>
       <div class="pstudy-bar study-only"><span id="pStudyDeck"></span><a href="#practice">Change</a></div>
       <div class="card study-only" id="card"></div>
-      <div class="pstats-head stats-only"><a href="#practice" class="btn" id="pStatsBack">← Back</a><h2>Your stats</h2></div>
+      <div class="pstats-head stats-only"><a href="#practice" class="btn" id="pStatsBack" hidden>← Back</a><h2>Your stats</h2></div>
       <div class="srs-more statsBox stats-only" id="statsBox"><div id="statsBody"></div></div>
       <details class="srs-more setup-only" id="myDeckBox" hidden><summary id="myDeckSum">Words in my deck</summary><div id="myDeckList"></div></details>
       <details class="srs-more setup-only">
         <summary>How this works and your progress</summary>
-        <p>Cards come back on a schedule worked out by FSRS, the method Anki uses: each word gets its own gap, timed for when you are about to forget it. After you see the answer, tap <b>Again</b> if you missed it, <b>Hard</b> if it took effort, <b>Good</b> if you knew it, or <b>Easy</b> if it came at once. Again brings the word back in a few minutes; hard words come back sooner and easy ones stretch out to weeks and months. Each button shows when you will see the word next. Each day you get the cards that are due, plus a few new words. Tap <b>See all stats</b> to see how many words you have learned, how often you get them right, your streak and your hardest words.</p>
+        <p>Cards come back on a schedule worked out by FSRS, the method Anki uses: each word gets its own gap, timed for when you are about to forget it. After you see the answer, tap <b>Again</b> if you missed it, <b>Hard</b> if it took effort, <b>Good</b> if you knew it, or <b>Easy</b> if it came at once. Again brings the word back in a few minutes; hard words come back sooner and easy ones stretch out to weeks and months. Each button shows when you will see the word next. Each day you get the cards that are due, plus a few new words. Tap <b>Stats</b> at the top to see how many words you have learned, how often you get them right, your streak and your hardest words.</p>
         <p id="srsSaveNote"></p>
         <div class="srs-row">
           <button class="btn" id="srsExport">Save progress to a file</button>
@@ -3570,7 +3578,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     const nNew = Math.min(q.room, q.fresh.length), nDue = q.due.length + prac.again.length;
     $('pStart').textContent = nDue || nNew ? `Start: ${nDue} due, ${nNew} new` : 'Start: nothing due today';
     const sm = statsSummary(prac.dir), stk = streakInfo().cur;
-    $('pSum').innerHTML = `${sm.learned.toLocaleString()} ${pl(sm.learned, 'word', 'words')} learned · ${stk ? `${stk}-day streak` : 'no streak yet'} · <a href="#practice-stats">See all stats</a>`;
+    $('pSum').innerHTML = `${sm.learned.toLocaleString()} ${pl(sm.learned, 'word', 'words')} learned · ${stk ? `${stk}-day streak` : 'no streak yet'}`;
     $('pStudyDeck').textContent = `${prac.src === 'all' ? 'All words' + (prac.pos || prac.topic ? ' (filtered)' : '') : deckTitle(prac.src)} · ${prac.dir === 'mh' ? 'Mohican → English' : 'English → Mohican'}`;
     $('srsSaveNote').textContent = canSave
       ? 'Your progress is saved automatically in this browser on this device. No account is needed. To move it to another device or browser, save it to a file and load it there.'
@@ -4355,6 +4363,9 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       prac.cameFrom = prac.inPractice ? prac.mode : null;
       prac.mode = h === 'practice-study' ? 'study' : h === 'practice-stats' ? 'stats' : 'setup';
       $('view-practice').dataset.mode = prac.mode;
+      $('pmCards').toggleAttribute('aria-current', prac.mode !== 'stats'); if (prac.mode !== 'stats') $('pmCards').setAttribute('aria-current', 'page');
+      $('pmStats').toggleAttribute('aria-current', prac.mode === 'stats'); if (prac.mode === 'stats') $('pmStats').setAttribute('aria-current', 'page');
+      $('pStatsBack').hidden = !(prac.mode === 'stats' && prac.cameFrom === 'study');
       if (!prac.card || prac.dirty) nextCard(); else renderCard();
       prac.inPractice = true;
       window.scrollTo({ top: 0 });

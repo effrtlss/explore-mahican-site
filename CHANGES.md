@@ -1,5 +1,11 @@
 # Changes
 
+## 2026-12-19: Cards | Stats switch on Flash cards
+
+- A two-part switch at the top of Flash cards moves between your cards and your stats in one tap.
+- The stats screen's Back button now shows only after a study session; the switch covers the rest.
+- The "See all stats" link under Start is gone (the switch replaces it); the Done for today card keeps its button.
+
 ## 2026-12-19: Flash cards as setup, study and stats screens (Joel: "Build both")
 
 - **Setup** (`#practice`): intro and FSRS line, deck, direction, Filter, new words a day, and one big **Start** button that says what is waiting ("Start: 4 due, 2 new"). Under it, "8 words learned · 3-day streak · See all stats". Choices are remembered, so a returning learner only taps Start.
