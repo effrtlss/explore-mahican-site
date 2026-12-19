@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-19: 30-day activity strip in Your stats (Joel: "Queue the strip")
+
+Under "Your study days": one dot per day for the last 30 days, filled on days studied, today ringed, with "N of 30 days" under it. Worked out from the progress already kept. Script: `explore-mohican/flashcard-fixes/patch_activity_strip.py` in the project files.
+
 ## 2026-12-19: three more stats in Your stats (Joel: "Add all three")
 
 - **Due tomorrow** is its own box in "This deck": reviews due tomorrow if you stop now (cards left today count too), plus the new words.
