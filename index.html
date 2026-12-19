@@ -476,8 +476,9 @@ td.lab { color: var(--muted); white-space: nowrap; }
 .pctl-row .btn { justify-content: center; padding: 6px 14px; font-size: 0.9rem; }
 .pctl-row .dir-swap span { font-size: 1.05rem; }
 #pfilterBtn.on { background: var(--river); color: var(--surface); }
-.pfilters { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 100%; }
-.pfilters select { flex: 1 1 220px; }
+.pfilters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; flex: 1 1 100%; min-width: 0; }
+.pfilters select { width: 100%; min-width: 0; }
+@media (min-width: 640px) { .pfilters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .srs-top { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; justify-content: space-between; }
 .newday { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.9rem; }
 .newday select { padding: 5px 8px; }
