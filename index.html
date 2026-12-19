@@ -3398,6 +3398,9 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
   const cardId = (e) => (e.sent || !SHARED.has(e.hw) || PRIMARY.get(e.hw) === e ? e.hw : e.hw + '@' + e.i);
   const keyOf = (e) => prac.dir + ':' + cardId(e);
   const hashStr = (t) => { let h = 2166136261; for (const c of t) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  // New words come in a different order for each person: each browser keeps its own random seed, so its order stays steady day to day.
+  const ORDER_SEED = (() => { let v = store.get('mh-order-seed'); if (!v) { v = Math.random().toString(36).slice(2, 10); store.set('mh-order-seed', v); } return v; })();
+  const shuffleKey = (e) => { let h = hashStr(ORDER_SEED + ':' + e.i); h = Math.imul(h ^ (h >>> 16), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35); return (h ^ (h >>> 16)) >>> 0; };   // mixed so neighbouring entries scatter
   function deck() {
     if (prac.src === 'my') return E.filter((e) => inMy(e) && (e.senses.length || e.gloss));
     if (prac.src.startsWith('learn:')) { const d = learnDeck(prac.src); return d ? d.idx.map((j) => E[j]) : []; }   // a Learn topic, in its own order
@@ -3421,7 +3424,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     }
     due.sort((a, b) => srs.cards[keyOf(a)].due - srs.cards[keyOf(b)].due);
     const rank = (e) => (/^(pv|pn)$/.test(e.pos) || e.hw.endsWith('-') ? 2 : 0) + (e.exs.length ? 0 : 1);
-    if (!prac.src.startsWith('talk:')) fresh.sort((a, b) => rank(a) - rank(b) || hashStr(a.hw) - hashStr(b.hw));   // a scene keeps its own order   // nouns, verbs and particles with examples first
+    if (!prac.src.startsWith('talk:')) fresh.sort((a, b) => rank(a) - rank(b) || shuffleKey(a) - shuffleKey(b));   // a scene keeps its own order   // nouns, verbs and particles with examples first
     // in my deck every new card is open at once: the reader chose these words to learn now
     return { due, fresh, room: prac.src !== 'all' ? fresh.length : Math.max(0, newPerDay() - newToday()), total: d.length };
   }

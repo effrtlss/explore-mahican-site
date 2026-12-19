@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-19: new flash card words in a different order for each person (Joel: "Shuffle per person")
+
+New words used to come in one fixed order for everyone. Now each browser gets its own random seed (`mh-order-seed`, kept in browser storage), so each person gets their own order, and it stays the same for them from day to day. Words with example sentences still come first, and conversation decks keep their own order. Saved progress is not affected. Script: `explore-mohican/flashcard-fixes/patch_shuffle_per_person.py` in the project files.
+
 ## 2026-12-19: flash card fixes (Joel: "Fix all four")
 
 - **One card per dictionary entry.** Progress used to be kept by spelling, so entries that share a spelling (102 spellings, such as anohkwaaw "look so; see" and anohkwaaw "look at") shared one card: you learned one meaning and reviewed the other, and 105 entries never came up. Now each entry is its own card. The first entry of a spelling keeps the old key, so progress saved before this change (in the browser or in a progress file) stays with it; the others are keyed `spelling@N`, N being the entry number in its `#w-N` link. The all-words deck is now 2,534 cards (was 2,429). This also fixes the top "due for review" count, which counted both entries.
