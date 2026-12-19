@@ -478,6 +478,20 @@ td.lab { color: var(--muted); white-space: nowrap; }
 .practice > * { min-width: 0; }
 .practice select { max-width: 100%; min-width: 0; }
 .guide .mh { overflow-wrap: anywhere; }
+/* Flash cards as three screens: setup, study, stats */
+#view-practice[data-mode="setup"] .study-only, #view-practice[data-mode="setup"] .stats-only,
+#view-practice[data-mode="study"] .setup-only, #view-practice[data-mode="study"] .stats-only,
+#view-practice[data-mode="stats"] .setup-only, #view-practice[data-mode="stats"] .study-only { display: none !important; }
+#srsStats { display: none; }
+.pstart { display: grid; gap: 8px; }
+.pstart-btn { justify-content: center; font-size: 1.15rem; padding: 14px 18px; min-height: 54px; text-decoration: none; }
+.pstart-sum { margin: 0; text-align: center; color: var(--muted); font-size: 0.9rem; }
+.pstudy-bar { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: var(--muted); font-size: 0.9rem; }
+.pstudy-bar a { font-weight: 600; white-space: nowrap; }
+.pstats-head { display: flex; align-items: center; gap: 14px; }
+.pstats-head h2 { margin: 0; font-family: var(--font-mh); font-size: 1.7rem; }
+.pstats-head .btn { text-decoration: none; }
+.card .done-sum { color: var(--muted); }
 .fsrs-note { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
 .practice-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 /* tidy top: one switch for direction, filters behind a button, new words a day beside the counts */
@@ -1444,11 +1458,11 @@ print-color-adjust: exact;
       <div class="detail-col" id="detail"></div>
     </div>
 
-    <div id="view-practice" class="practice" hidden>
-      <div class="ptitle"><span class="ptitle-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="3.5" width="12" height="15" rx="2"/><path d="M4.5 6.5v12a2 2 0 0 0 2 2h9"/><path d="M11 9.5h5M11 12.5h3"/></svg></span><div><h2>Flash cards</h2>
+    <div id="view-practice" class="practice" hidden data-mode="setup">
+      <div class="ptitle setup-only"><span class="ptitle-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="3.5" width="12" height="15" rx="2"/><path d="M4.5 6.5v12a2 2 0 0 0 2 2h9"/><path d="M11 9.5h5M11 12.5h3"/></svg></span><div><h2>Flash cards</h2>
         <p>See a word, try to remember it, then tap <b>Show answer</b>. Words you miss come back soon; words you know come back days later.</p>
         <p class="fsrs-note">Scheduled with <b>FSRS</b>, the open memory algorithm Anki uses, so each word comes back around when you are about to forget it. <a href="#guide-flashcards">How it works</a></p></div></div>
-      <div class="practice-controls">
+      <div class="practice-controls setup-only">
         <div class="seg deck-seg" role="group" aria-label="Which cards">
           <button data-pseg="all" aria-pressed="true">All words</button>
           <button data-pseg="mine" aria-pressed="false">My decks</button>
@@ -1473,17 +1487,23 @@ print-color-adjust: exact;
           <select id="ppos" class="pos" aria-label="Practice part of speech"></select>
         </div>
       </div>
-      <div class="srs-top">
+      <div class="srs-top setup-only">
         <div class="srs-stats" id="srsStats" aria-live="polite"></div>
         <label class="newday" id="newDayRow">New words a day
           <select id="newPerDay" class="pos"><option>5</option><option selected>10</option><option>20</option><option>40</option></select></label>
       </div>
-      <div class="card" id="card"></div>
-      <details class="srs-more statsBox" id="statsBox"><summary>Your stats</summary><div id="statsBody"></div></details>
-      <details class="srs-more" id="myDeckBox" hidden><summary id="myDeckSum">Words in my deck</summary><div id="myDeckList"></div></details>
-      <details class="srs-more">
+      <div class="pstart setup-only">
+        <a class="btn solid pstart-btn" id="pStart" href="#practice-study">Start</a>
+        <p class="pstart-sum" id="pSum"></p>
+      </div>
+      <div class="pstudy-bar study-only"><span id="pStudyDeck"></span><a href="#practice">Change</a></div>
+      <div class="card study-only" id="card"></div>
+      <div class="pstats-head stats-only"><a href="#practice" class="btn">← Back</a><h2>Your stats</h2></div>
+      <div class="srs-more statsBox stats-only" id="statsBox"><div id="statsBody"></div></div>
+      <details class="srs-more setup-only" id="myDeckBox" hidden><summary id="myDeckSum">Words in my deck</summary><div id="myDeckList"></div></details>
+      <details class="srs-more setup-only">
         <summary>How this works and your progress</summary>
-        <p>Cards come back on a schedule worked out by FSRS, the method Anki uses: each word gets its own gap, timed for when you are about to forget it. After you see the answer, tap <b>Again</b> if you missed it, <b>Hard</b> if it took effort, <b>Good</b> if you knew it, or <b>Easy</b> if it came at once. Again brings the word back in a few minutes; hard words come back sooner and easy ones stretch out to weeks and months. Each button shows when you will see the word next. Each day you get the cards that are due, plus a few new words. Open <b>Your stats</b> to see how many words you have learned, how often you get them right, your streak and your hardest words.</p>
+        <p>Cards come back on a schedule worked out by FSRS, the method Anki uses: each word gets its own gap, timed for when you are about to forget it. After you see the answer, tap <b>Again</b> if you missed it, <b>Hard</b> if it took effort, <b>Good</b> if you knew it, or <b>Easy</b> if it came at once. Again brings the word back in a few minutes; hard words come back sooner and easy ones stretch out to weeks and months. Each button shows when you will see the word next. Each day you get the cards that are due, plus a few new words. Tap <b>See all stats</b> to see how many words you have learned, how often you get them right, your streak and your hardest words.</p>
         <p id="srsSaveNote"></p>
         <div class="srs-row">
           <button class="btn" id="srsExport">Save progress to a file</button>
@@ -3331,7 +3351,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
         return h ? { w, mh, ...h } : null;
       }).filter(Boolean);
       return `<section class="scene" data-scene="${si}"><div class="scene-top"><h3>${esc(sc.title)}</h3>
-        <span class="scene-btns"><button class="btn" data-playall="${si}">▶ Play the scene</button><a class="btn" href="#practice" data-practice-talk="${esc(sc.id)}">Practice as flashcards</a></span></div>
+        <span class="scene-btns"><button class="btn" data-playall="${si}">▶ Play the scene</button><a class="btn" href="#practice-study" data-practice-talk="${esc(sc.id)}">Practice as flashcards</a></span></div>
         <p class="talk-note">${CONV[si].note ? esc(CONV[si].note) : 'example sentences from Shubinski’s lexicon, word for word, with their English; put together here for practice.'}</p>
         <ol class="lines">${lines.map((l, k) => `<li class="line ${l.w % 2 ? 'b' : 'a'}" data-line="${k}" data-n="${auKey(l.mh)}">
           ${sayBtn(l.mh)}<span class="who">${esc(sc.who[l.w])}</span><span class="mh">${esc(l.mh)}</span><span class="en">${esc(l.en)}</span>
@@ -3541,7 +3561,13 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     $('srsStats').innerHTML = `<span><b>${q.due.length}</b> due for review</span><span><b>${Math.min(q.room, q.fresh.length)}</b> new left ${prac.src === 'all' ? 'today' : prac.src.startsWith('talk:') ? 'in this conversation' : 'in this deck'}</span>${prac.src === 'all'
       ? `<span><b>${learned.toLocaleString()}</b> ${pl(learned, 'word', 'words')} started</span>` : `<span><b>${q.total}</b> ${prac.src.startsWith('talk:') ? pl(q.total, 'sentence', 'sentences') : pl(q.total, 'word', 'words')}</span>`}${streakNow() > 1
       ? `<span><b>${streakNow()}</b> days in a row</span>` : ''}`;
-    if ($('statsBox').open) renderStatsPanel(q);
+    if (prac.mode === 'stats') renderStatsPanel(q);
+    // setup screen: what Start will bring, and a one-line summary; study screen: which deck
+    const nNew = Math.min(q.room, q.fresh.length), nDue = q.due.length + prac.again.length;
+    $('pStart').textContent = nDue || nNew ? `Start: ${nDue} due, ${nNew} new` : 'Start: nothing due today';
+    const sm = statsSummary(prac.dir), stk = streakInfo().cur;
+    $('pSum').innerHTML = `${sm.learned.toLocaleString()} ${pl(sm.learned, 'word', 'words')} learned · ${stk ? `${stk}-day streak` : 'no streak yet'} · <a href="#practice-stats">See all stats</a>`;
+    $('pStudyDeck').textContent = `${prac.src === 'all' ? 'All words' + (prac.pos || prac.topic ? ' (filtered)' : '') : deckTitle(prac.src)} · ${prac.dir === 'mh' ? 'Mohican → English' : 'English → Mohican'}`;
     $('srsSaveNote').textContent = canSave
       ? 'Your progress is saved automatically in this browser on this device. No account is needed. To move it to another device or browser, save it to a file and load it there.'
       : 'This browser is not letting the page save anything (for example in a private window), so progress will be lost when you close it.';
@@ -3661,7 +3687,10 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
         : '<p class="stat-note">No missed cards yet. Words you miss most often will show up here.</p>'}
       <p class="stat-note">A word counts as <b>learned</b> once its next review is a week or more away. Tapping Again shortens its next gap. Deck progress, words studied, answers and hardest cards count only the ${dirName} direction; switch direction above to see the other. Right answers by direction and study days count both. Everything here is kept in this browser and goes into your progress file.</p>`;
   }
-  $('statsBox').addEventListener('toggle', () => { if ($('statsBox').open) renderStatsPanel(); });
+  function doneSum() {
+    const td = srs.days[today()];
+    return td && td.n ? `<p class="done-sum">You answered <b>${td.n}</b> ${pl(td.n, 'card', 'cards')} today, <b>${Math.round(100 * td.ok / td.n)}%</b> right.</p>` : '';
+  }
   function renderCard(q) {
     renderStats(q);
     const e = prac.card;
@@ -3672,14 +3701,14 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     }
     if (!e && prac.src !== 'all') {
       const talkDeck = prac.src.startsWith('talk:');
-      $('card').innerHTML = `<div class="tag">All done for today</div><p>Every card in ${talkDeck ? 'this conversation' : 'this deck'} is done until its next review day.</p>
+      $('card').innerHTML = `<div class="tag">Done for today</div><p>Every card in ${talkDeck ? 'this conversation' : 'this deck'} is done until its next review day.</p>${doneSum()}
         <div class="card-actions"><button class="btn" data-p="cram">Go through ${talkDeck ? 'the whole conversation' : 'the whole deck'} again now</button>${talkDeck
-          ? `<a class="btn" href="#talk-${esc(prac.src.slice(5))}">Listen to the conversation</a>` : ''}</div>`;
+          ? `<a class="btn" href="#talk-${esc(prac.src.slice(5))}">Listen to the conversation</a>` : ''}<a class="btn" href="#practice-stats">See all stats</a><a class="btn" href="#practice">Back to decks</a></div>`;
       return;
     }
     if (!e) {
-      $('card').innerHTML = `<div class="tag">All done for today</div><p>No cards are due. Come back tomorrow, or add more new words a day above.</p>
-        <div class="card-actions"><button class="btn" data-p="extra">Learn 5 more new words</button></div>`;
+      $('card').innerHTML = `<div class="tag">Done for today</div><p>No cards are due. Come back tomorrow, or learn a few more now.</p>${doneSum()}
+        <div class="card-actions"><button class="btn" data-p="extra">Learn 5 more new words</button><a class="btn" href="#practice-stats">See all stats</a><a class="btn" href="#practice">Back to decks</a></div>`;
       return;
     }
     const front = prac.dir === 'mh'
@@ -3721,7 +3750,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     else grade(b.dataset.p);
   });
   document.addEventListener('keydown', (ev) => {
-    if ($('view-practice').hidden || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if ($('view-practice').hidden || prac.mode !== 'study' || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
     if (ev.key === ' ' && !prac.shown && prac.card) { ev.preventDefault(); prac.shown = true; renderCard(); }
     else if (prac.shown && prac.card && ['1', '2', '3', '4'].includes(ev.key)) grade(['again', 'hard', 'good', 'easy'][+ev.key - 1]);
   });
@@ -3801,11 +3830,11 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
   });
   // "Practice as flashcards" on a conversation, or from the mind map (a cluster or an area)
   document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-practice-talk]'); if (b) setPsrc('talk:' + b.dataset.practiceTalk, 'talk'); });
-  document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-practice-learn]'); if (!b) return; store.set('mh-last-learn', 'learn:' + b.dataset.practiceLearn); setPsrc('learn:' + b.dataset.practiceLearn, 'learn'); location.hash = 'practice'; });
+  document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-practice-learn]'); if (!b) return; store.set('mh-last-learn', 'learn:' + b.dataset.practiceLearn); setPsrc('learn:' + b.dataset.practiceLearn, 'learn'); location.hash = 'practice-study'; });
   window.addEventListener('message', (ev) => {
     if (!mapv.frame || ev.source !== mapv.frame.contentWindow) return;
     const v = ev.data && ev.data.mhPractice; if (typeof v !== 'string' || !validSrc(v)) return;
-    store.set('mh-last-map', v); setPsrc(v, 'map'); location.hash = 'practice';
+    store.set('mh-last-map', v); setPsrc(v, 'map'); location.hash = 'practice-study';
   });
   function renderMyDeck() {
     $('myDeckBox').hidden = prac.src !== 'my' || !myDeck.size;
@@ -4170,7 +4199,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     if (ev.target.closest('#svUndoBtn')) { if (sv.undo) { myDeck.add(sv.undo); saveMy(); sv.undo = null; prac.dirty = true; savedChanged(); } return; }
     const so = ev.target.closest('[data-svsort]');
     if (so) { sv.sort = so.dataset.svsort; store.set('mh-svsort', sv.sort); renderSaved(); return; }
-    if (ev.target.closest('#svPractice')) { setPsrc('my', 'mine'); location.hash = 'practice'; }
+    if (ev.target.closest('#svPractice')) { setPsrc('my', 'mine'); location.hash = 'practice-study'; }
   });
   savedChanged();
 
@@ -4292,7 +4321,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
   // Routing: "#w-12" opens an entry, "#practice" and "#guide" switch views.
   function route() {
     const h = location.hash.slice(1);
-    const view = h === 'practice' ? 'practice' : (h === 'talk' || h.startsWith('talk-')) ? 'talk' : (h === 'map' || /^map-\d+$/.test(h)) ? 'map' : (h === 'guide' || h.startsWith('guide-')) ? 'guide' : (h === 'learn' || h.startsWith('learn-')) ? 'learn' : (h === 'lab' || /^lab-\d+$/.test(h)) ? 'lab' : h === 'saved' ? 'saved' : (h === 'places' || /^place-[a-z]+$/.test(h)) ? 'places' : (h === 'dictionary' || /^w-\d+$/.test(h)) ? 'dict' : 'phrases';
+    const view = (h === 'practice' || h.startsWith('practice-')) ? 'practice' : (h === 'talk' || h.startsWith('talk-')) ? 'talk' : (h === 'map' || /^map-\d+$/.test(h)) ? 'map' : (h === 'guide' || h.startsWith('guide-')) ? 'guide' : (h === 'learn' || h.startsWith('learn-')) ? 'learn' : (h === 'lab' || /^lab-\d+$/.test(h)) ? 'lab' : h === 'saved' ? 'saved' : (h === 'places' || /^place-[a-z]+$/.test(h)) ? 'places' : (h === 'dictionary' || /^w-\d+$/.test(h)) ? 'dict' : 'phrases';
     $('view-dict').hidden = view !== 'dict';
     $('view-phrases').hidden = view !== 'phrases';
     $('view-practice').hidden = view !== 'practice';
@@ -4317,7 +4346,10 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       showEntry(m ? +m[1] : null);
       if (m) window.scrollTo({ top: 0 });
     } else if (view === 'practice') {
-      if (!prac.card || prac.dirty) nextCard();
+      prac.mode = h === 'practice-study' ? 'study' : h === 'practice-stats' ? 'stats' : 'setup';
+      $('view-practice').dataset.mode = prac.mode;
+      if (!prac.card || prac.dirty) nextCard(); else renderCard();
+      window.scrollTo({ top: 0 });
     } else if (view === 'map') {
       showMap(h.startsWith('map-') ? +h.slice(4) : null); window.scrollTo({ top: 0 });
     } else if (view === 'talk') {

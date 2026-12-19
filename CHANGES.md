@@ -1,5 +1,15 @@
 # Changes
 
+## 2026-12-19: Flash cards as setup, study and stats screens (Joel: "Build both")
+
+- **Setup** (`#practice`): intro and FSRS line, deck, direction, Filter, new words a day, and one big **Start** button that says what is waiting ("Start: 4 due, 2 new"). Under it, "8 words learned · 3-day streak · See all stats". Choices are remembered, so a returning learner only taps Start.
+- **Study** (`#practice-study`): a small line with the deck and direction and a **Change** link back to setup, then the card alone. Keys 1 to 4 and Space work only here.
+- **Done for today**: when the cards run out, the card says how many were answered today and how many right, with Learn 5 more (or Go through the deck again), See all stats and Back to decks.
+- **Stats** (`#practice-stats`): the full stats on their own screen with a Back button.
+- Browser Back moves between the screens. "Practice as flash cards" on Saved words, First words, Conversations and the Mind map go straight to the study screen, since the deck is already chosen.
+
+Script: `explore-mohican/flashcard-fixes/patch_screens.py` in the project files.
+
 ## 2026-12-19: 30-day strip removed; top of Flash cards tidied for iPhone (Joel's screenshot)
 
 - The 30-day strip under Your study days is gone (Joel: "The visual isn't even that great"). The study-day boxes stay. Stat boxes no longer break long words anywhere.
