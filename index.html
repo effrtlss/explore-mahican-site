@@ -3476,9 +3476,10 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
     const fmt = (n) => n.toLocaleString();
     // this deck: how many of its cards are learned, and what comes due today and tomorrow
-    const keys = [...new Set(deck().map(keyOf))], d = keys; let inDeckLearned = 0, tomorrow = 0;   // one card per headword, as the schedule keeps them
-    for (const k of keys) { const c = srs.cards[k]; if (!c) continue; if (c.box >= LEARNED_BOX) inDeckLearned += 1; if (c.due === t + 1) tomorrow += 1; }
-    const dueToday = q.due.length + prac.again.length;
+    const keys = [...new Set(deck().map(keyOf))], d = keys; let inDeckLearned = 0, tomorrow = 0, dueNow = 0;   // one card per headword, as the schedule keeps them
+    for (const k of keys) { const c = srs.cards[k]; if (!c) continue; if (c.box >= LEARNED_BOX) inDeckLearned += 1; if (c.due <= t + 1) tomorrow += 1; if (c.due <= t) dueNow += 1; }   // cards not finished today carry over to tomorrow
+    const newTomorrow = prac.src === 'all' ? Math.min(newPerDay(), q.fresh.length) : q.fresh.length;
+    const dueToday = dueNow;   // each card once, including ones missed today
     const unit = prac.src.startsWith('talk:') ? 'sentences' : 'words';
     const deckLabel = prac.src === 'all' ? 'all words' + (prac.pos || prac.topic ? ' (with your filters)' : '') : deckName(prac.src) || 'this deck';
     const td = srs.days[t] || { n: 0, ok: 0 };
@@ -3489,7 +3490,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       <div class="stat-grid">
         ${tile(`${fmt(inDeckLearned)} <small>/ ${fmt(d.length)}</small>`, `${unit} learned (${pct(inDeckLearned, d.length)}%)`, pct(inDeckLearned, d.length))}
         ${tile(fmt(dueToday), 'cards due today')}
-        ${tile(fmt(tomorrow), 'cards due tomorrow')}
+        ${tile(fmt(tomorrow + newTomorrow), `cards for tomorrow if you stop now: ${fmt(tomorrow)} to review + ${fmt(newTomorrow)} new`)}
       </div>
       <h3>All your ${dirName} cards</h3>
       <div class="stat-grid">
