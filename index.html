@@ -492,6 +492,14 @@ td.lab { color: var(--muted); white-space: nowrap; }
 .srs-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
 /* learner stats panel: everything comes from progress kept in this browser */
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 12px 0; }
+/* phones: two across, and the deck's first box (words learned) full width so three boxes fill two rows; wider screens: one row */
+.stat-grid.three, .stat-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stat-grid.three > :first-child { grid-column: 1 / -1; }
+@media (min-width: 640px) {
+  .stat-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stat-grid.three > :first-child { grid-column: auto; }
+  .stat-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .stat { border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; font-variant-numeric: tabular-nums; }
 .stat b { display: block; font-size: 1.45rem; color: var(--ink); line-height: 1.2; }
 .stat span { color: var(--muted); font-size: 0.85rem; }
@@ -3381,7 +3389,14 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
   const savedSrc = validSrc(store.get('mh-psrc')) || 'all';
   const prac = { dir: store.get('mh-pdir') || 'mh', src: savedSrc, seg: ['all', 'mine', 'learn', 'talk', 'map'].includes(store.get('mh-pseg')) ? store.get('mh-pseg') : segOf(savedSrc), pos: '', topic: '', card: null, shown: false, again: [], cram: [], seenNow: 0 };
   const newPerDay = () => +(store.get('mh-newday') || 10);
-  const keyOf = (e) => prac.dir + ':' + e.hw;
+  // One card per dictionary entry. Entries that share a spelling (anohkwaaw "look so; see" and anohkwaaw "look at") each get their own card.
+  // The first such entry keeps the plain spelling as its key, so progress saved before this change stays with it;
+  // the others add "@" and their entry number (the same number as their #w- link).
+  const cardable = (e) => !e.un && (e.senses.length || e.gloss);
+  const PRIMARY = new Map(), SHARED = new Set();   // spelling -> its first cardable entry; spellings with more than one
+  E.forEach((e) => { if (!cardable(e)) return; if (PRIMARY.has(e.hw)) SHARED.add(e.hw); else PRIMARY.set(e.hw, e); });
+  const cardId = (e) => (e.sent || !SHARED.has(e.hw) || PRIMARY.get(e.hw) === e ? e.hw : e.hw + '@' + e.i);
+  const keyOf = (e) => prac.dir + ':' + cardId(e);
   const hashStr = (t) => { let h = 2166136261; for (const c of t) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   function deck() {
     if (prac.src === 'my') return E.filter((e) => inMy(e) && (e.senses.length || e.gloss));
@@ -3424,11 +3439,12 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     prac.card = e; prac.kind = kind; prac.shown = false; prac.dirty = false;
     renderCard(q); renderMyDeck();
   }
+  const pl = (n, one, many) => (n === 1 ? one : many);
   function renderStats(q) {
     q = q || queue();
     const learned = Object.keys(srs.cards).filter((k) => k.startsWith(prac.dir + ':') && !SCARDS.has('s:' + k.slice(prac.dir.length + 1))).length;
     $('srsStats').innerHTML = `<span><b>${q.due.length}</b> due for review</span><span><b>${Math.min(q.room, q.fresh.length)}</b> new left ${prac.src === 'all' ? 'today' : prac.src.startsWith('talk:') ? 'in this conversation' : 'in this deck'}</span>${prac.src === 'all'
-      ? `<span><b>${learned.toLocaleString()}</b> words started</span>` : `<span><b>${q.total}</b> ${prac.src.startsWith('talk:') ? 'sentences' : 'words'}</span>`}${streakNow() > 1
+      ? `<span><b>${learned.toLocaleString()}</b> ${pl(learned, 'word', 'words')} started</span>` : `<span><b>${q.total}</b> ${prac.src.startsWith('talk:') ? pl(q.total, 'sentence', 'sentences') : pl(q.total, 'word', 'words')}</span>`}${streakNow() > 1
       ? `<span><b>${streakNow()}</b> days in a row</span>` : ''}`;
     if ($('statsBox').open) renderStatsPanel(q);
     $('srsSaveNote').textContent = canSave
@@ -3454,7 +3470,10 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
   const streakNow = () => streakInfo().cur;
   const LEARNED_BOX = 3;   // learned: the next review is a week or more away (right a few times in a row since the last miss)
   let hwIndex = null;
-  const entryOf = (hw) => { if (!hwIndex) { hwIndex = new Map(); E.forEach((e) => { if (!hwIndex.has(e.hw)) hwIndex.set(e.hw, e); }); } return hwIndex.get(hw); };
+  const entryOf = (id) => {   // a card's entry: "spelling@123" is entry 123, a plain spelling is its first entry
+    const m = /@(\d+)$/.exec(id); if (m && E[+m[1]]) return E[+m[1]];
+    if (PRIMARY.has(id)) return PRIMARY.get(id);
+    if (!hwIndex) { hwIndex = new Map(); E.forEach((e) => { if (!hwIndex.has(e.hw)) hwIndex.set(e.hw, e); }); } return hwIndex.get(id); };
   function statsSummary(dir) {
     const p = dir + ':', t = today();
     let words = 0, sents = 0, learned = 0, answers = 0, missed = 0;
@@ -3476,7 +3495,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
     const fmt = (n) => n.toLocaleString();
     // this deck: how many of its cards are learned, and what comes due today and tomorrow
-    const keys = [...new Set(deck().map(keyOf))], d = keys; let inDeckLearned = 0, tomorrow = 0, dueNow = 0;   // one card per headword, as the schedule keeps them
+    const keys = [...new Set(deck().map(keyOf))], d = keys; let inDeckLearned = 0, tomorrow = 0, dueNow = 0;   // one card per dictionary entry, as the schedule keeps them
     for (const k of keys) { const c = srs.cards[k]; if (!c) continue; if (c.box >= LEARNED_BOX) inDeckLearned += 1; if (c.due <= t + 1) tomorrow += 1; if (c.due <= t) dueNow += 1; }   // cards not finished today carry over to tomorrow
     const newTomorrow = prac.src === 'all' ? Math.min(newPerDay(), q.fresh.length) : q.fresh.length;
     const dueToday = dueNow;   // each card once, including ones missed today
@@ -3487,30 +3506,30 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     const dirName = prac.dir === 'mh' ? 'Mohican → English' : 'English → Mohican';
     $('statsBody').innerHTML = `
       <h3>This deck: ${esc(deckLabel)}</h3>
-      <div class="stat-grid">
+      <div class="stat-grid three">
         ${tile(`${fmt(inDeckLearned)} <small>/ ${fmt(d.length)}</small>`, `${unit} learned (${pct(inDeckLearned, d.length)}%)`, pct(inDeckLearned, d.length))}
-        ${tile(fmt(dueToday), 'cards due today')}
-        ${tile(fmt(tomorrow + newTomorrow), `cards for tomorrow if you stop now: ${fmt(tomorrow)} to review + ${fmt(newTomorrow)} new`)}
+        ${tile(fmt(dueToday), pl(dueToday, 'card due today', 'cards due today'))}
+        ${tile(fmt(tomorrow + newTomorrow), `${pl(tomorrow + newTomorrow, 'card', 'cards')} for tomorrow if you stop now: ${fmt(tomorrow)} to review + ${fmt(newTomorrow)} new`)}
       </div>
       <h3>All your ${dirName} cards</h3>
-      <div class="stat-grid">
-        ${tile(fmt(s.words), `words studied${s.sents ? ` (and ${fmt(s.sents)} sentences)` : ''}`)}
-        ${tile(fmt(s.learned), 'words learned')}
+      <div class="stat-grid four">
+        ${tile(fmt(s.words), `${pl(s.words, 'word', 'words')} studied${s.sents ? ` (and ${fmt(s.sents)} ${pl(s.sents, 'sentence', 'sentences')})` : ''}`)}
+        ${tile(fmt(s.learned), pl(s.learned, 'word learned', 'words learned'))}
         ${tile(`${pct(s.correct, s.answers)}%`, `answers right: ${fmt(s.correct)} knew it, ${fmt(s.missed)} missed`, pct(s.correct, s.answers))}
-        ${tile(fmt(s.answers), 'cards answered in all')}
+        ${tile(fmt(s.answers), pl(s.answers, 'card answered in all', 'cards answered in all'))}
       </div>
       <h3>Your study days</h3>
-      <div class="stat-grid">
+      <div class="stat-grid four">
         ${tile(`${fmt(st.cur)} ${st.cur === 1 ? 'day' : 'days'}`, st.cur ? (st.today ? 'streak, including today' : 'streak: study today to keep it') : 'streak: study today to start one')}
         ${tile(`${fmt(st.best)} ${st.best === 1 ? 'day' : 'days'}`, 'longest streak')}
-        ${tile(fmt(st.total), 'days studied')}
-        ${tile(fmt(td.n), td.n ? `cards today, ${pct(td.ok, td.n)}% right` : 'cards answered today')}
+        ${tile(fmt(st.total), pl(st.total, 'day studied', 'days studied'))}
+        ${tile(fmt(td.n), td.n ? `${pl(td.n, 'card', 'cards')} today, ${pct(td.ok, td.n)}% right` : 'cards answered today')}
       </div>
       <h3>Hardest ${prac.dir === 'mh' ? 'Mohican → English' : 'English → Mohican'} cards</h3>
       ${s.hard.length ? `<ul class="hard-list">${s.hard.map((h) => { const e = h.sent ? null : entryOf(h.hw);
         return `<li>${e ? `<a href="#w-${e.i}">${esc(shownHw(e))}</a><span class="gl2">${esc(sensesText(e))}</span>` : `<span class="mh">${esc(h.hw)}</span>`}<span class="miss">missed ${h.miss} of ${h.n}</span></li>`; }).join('')}</ul>`
         : '<p class="stat-note">No missed cards yet. Words you miss most often will show up here.</p>'}
-      <p class="stat-note">A word counts as <b>learned</b> once its next review is a week or more away, which takes a few right answers in a row on different days. Missing it again moves it back. Words studied, answers and hardest cards count only the ${dirName} direction; switch direction above to see the other. Study days count both. Everything here is kept in this browser and goes into your progress file.</p>`;
+      <p class="stat-note">A word counts as <b>learned</b> once its next review is a week or more away, which takes a few right answers in a row on different days. Missing it starts it over. Words studied, answers and hardest cards count only the ${dirName} direction; switch direction above to see the other. Study days count both. Everything here is kept in this browser and goes into your progress file.</p>`;
   }
   $('statsBox').addEventListener('toggle', () => { if ($('statsBox').open) renderStatsPanel(); });
   function renderCard(q) {
@@ -3558,7 +3577,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     if (!srs.cards[k] && prac.src === 'all') { const l = srs.log[t] = srs.log[t] || {}; l[prac.dir] = (l[prac.dir] || 0) + 1; }   // only all-words cards use up the daily new words
     c.n += 1;
     const dl = srs.days[t] = srs.days[t] || { n: 0, ok: 0 }; dl.n += 1; if (how !== 'again') dl.ok += 1;
-    if (how === 'again') { c.box = 1; c.miss += 1; c.due = t; prac.again.push({ i: e.i, wait: 3 }); }
+    if (how === 'again') { c.box = 0; c.miss += 1; c.due = t; prac.again.push({ i: e.i, wait: 3 }); }
     else { c.box = Math.min(STEPS.length - 1, c.box + (how === 'easy' ? 2 : 1)); c.due = t + STEPS[c.box]; }
     srs.cards[k] = c; saveSrs(); nextCard();
   }

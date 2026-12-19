@@ -1,5 +1,14 @@
 # Changes
 
+## 2026-12-19: flash card fixes (Joel: "Fix all four")
+
+- **One card per dictionary entry.** Progress used to be kept by spelling, so entries that share a spelling (102 spellings, such as anohkwaaw "look so; see" and anohkwaaw "look at") shared one card: you learned one meaning and reviewed the other, and 105 entries never came up. Now each entry is its own card. The first entry of a spelling keeps the old key, so progress saved before this change (in the browser or in a progress file) stays with it; the others are keyed `spelling@N`, N being the entry number in its `#w-N` link. The all-words deck is now 2,534 cards (was 2,429). This also fixes the top "due for review" count, which counted both entries.
+- **A missed word starts over**, as the help text says: a miss now puts the card back to the start, so Knew it brings it back tomorrow (it was 3 days, and Easy right after a miss counted the word as learned at once). The stats note now says "Missing it starts it over."
+- **Wording for 1**: "1 word started", "1 card due today", "1 day studied" and so on.
+- **Stat boxes on phones**: two across, with "words learned" full width in the first group, so no box sits alone on a row. On wider screens each group is one row.
+
+Script: `explore-mohican/flashcard-fixes/patch_flashcard_fixes.py` in the project files. The Explore Mahican artifact copy was not changed.
+
 ## 2026-12-19: flash card stats, and whole-phrase dictionary words in Phrases
 
 Joel asked for learner stats on the Flash cards page and for this site to be updated.
