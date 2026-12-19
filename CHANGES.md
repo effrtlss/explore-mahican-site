@@ -1,5 +1,14 @@
 # Changes
 
+## 2026-12-19: a tidier top on Flash cards (Joel: "Tidy it")
+
+- **Decks in one row**: on a phone the five deck choices sit in one row you can swipe sideways (they were two rows, with Mind map alone).
+- **Direction as one switch**: one button shows the direction (Mohican → English ⇄) and flips it. The old two-button group is still in the page, hidden, so nothing else changed.
+- **Filter button**: topic and part of speech open from a Filter button, shown only on All words. It reads "Filter (1 on)" when a filter is set.
+- **New words a day** moved up beside the counts above the card (out of "How this works"), shown only on All words, where it applies.
+
+Script: `explore-mohican/flashcard-fixes/patch_tidy_top.py` in the project files.
+
 ## 2026-12-19: 30-day activity strip in Your stats (Joel: "Queue the strip")
 
 Under "Your study days": one dot per day for the last 30 days, filled on days studied, today ringed, with "N of 30 days" under it. Worked out from the progress already kept. Script: `explore-mohican/flashcard-fixes/patch_activity_strip.py` in the project files.

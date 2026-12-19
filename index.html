@@ -431,11 +431,11 @@ td.lab { color: var(--muted); white-space: nowrap; }
 .scene-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .deck-pick { display: flex; gap: 8px; align-items: center; flex: 1 1 100%; min-width: 0; }
 .deck-pick select { flex: 1 1 auto; min-width: 0; width: 100%; text-overflow: ellipsis; }
-@media (max-width: 560px) {           /* four deck choices as two rows on a phone */
-  .deck-seg { display: grid; grid-template-columns: 1fr 1fr; }
-  .deck-seg button + button { border-left: 0; }
-  .deck-seg button:nth-child(2n) { border-left: 1px solid var(--rule); }
-  .deck-seg button:nth-child(n+3) { border-top: 1px solid var(--rule); }
+@media (max-width: 560px) {           /* the deck choices in one row on a phone: swipe sideways for the rest */
+  .deck-seg { display: flex; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .deck-seg::-webkit-scrollbar { display: none; }
+  .practice-controls .deck-seg button { flex: 1 0 auto; }
+  .pctl-row .btn { flex: 1 1 0; }
   #ppin .long { display: none; }
 }
 #ppin .short { display: none; }
@@ -471,6 +471,16 @@ td.lab { color: var(--muted); white-space: nowrap; }
 .practice select { max-width: 100%; min-width: 0; }
 .guide .mh { overflow-wrap: anywhere; }
 .practice-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+/* tidy top: one switch for direction, filters behind a button, new words a day beside the counts */
+.pctl-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pctl-row .btn { justify-content: center; padding: 6px 14px; font-size: 0.9rem; }
+.pctl-row .dir-swap span { font-size: 1.05rem; }
+#pfilterBtn.on { background: var(--river); color: var(--surface); }
+.pfilters { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 100%; }
+.pfilters select { flex: 1 1 220px; }
+.srs-top { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; justify-content: space-between; }
+.newday { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.9rem; }
+.newday select { padding: 5px 8px; }
 .card {
   background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 32px 24px; min-height: 260px;
   display: grid; align-content: center; justify-items: center; text-align: center; gap: 12px;
@@ -1439,22 +1449,30 @@ print-color-adjust: exact;
           <select id="pdeck" class="pos" aria-label="Which deck"></select>
           <button class="btn" id="ppin" aria-pressed="false"></button>
         </div>
-        <div class="seg" role="group" aria-label="Card direction">
+        <div class="seg" role="group" aria-label="Card direction" hidden>
           <button id="pd-mh" data-pdir="mh" aria-pressed="true">Mohican → English</button>
           <button id="pd-en" data-pdir="en" aria-pressed="false">English → Mohican</button>
         </div>
-        <select id="ptopic" class="pos" aria-label="Practice topic"></select>
-        <select id="ppos" class="pos" aria-label="Practice part of speech"></select>
+        <div class="pctl-row">
+          <button class="btn dir-swap" id="pdSwap">Mohican → English <span aria-hidden="true">⇄</span></button>
+          <button class="btn" id="pfilterBtn" aria-expanded="false" aria-controls="pfilters">Filter</button>
+        </div>
+        <div class="pfilters" id="pfilters" hidden>
+          <select id="ptopic" class="pos" aria-label="Practice topic"></select>
+          <select id="ppos" class="pos" aria-label="Practice part of speech"></select>
+        </div>
       </div>
-      <div class="srs-stats" id="srsStats" aria-live="polite"></div>
+      <div class="srs-top">
+        <div class="srs-stats" id="srsStats" aria-live="polite"></div>
+        <label class="newday" id="newDayRow">New words a day
+          <select id="newPerDay" class="pos"><option>5</option><option selected>10</option><option>20</option><option>40</option></select></label>
+      </div>
       <div class="card" id="card"></div>
       <details class="srs-more statsBox" id="statsBox"><summary>Your stats</summary><div id="statsBody"></div></details>
       <details class="srs-more" id="myDeckBox" hidden><summary id="myDeckSum">Words in my deck</summary><div id="myDeckList"></div></details>
       <details class="srs-more">
         <summary>How this works and your progress</summary>
         <p>Cards come back on a schedule: a word you know returns after 1 day, then 3, 7, 16, 35 and 75 days. A word you miss comes back in a few minutes and starts over. Each day you get the cards that are due, plus a few new words. Open <b>Your stats</b> to see how many words you have learned, how often you get them right, your streak and your hardest words.</p>
-        <label class="srs-row">New words per day
-          <select id="newPerDay" class="pos"><option>5</option><option selected>10</option><option>20</option><option>40</option></select></label>
         <p id="srsSaveNote"></p>
         <div class="srs-row">
           <button class="btn" id="srsExport">Save progress to a file</button>
@@ -3657,6 +3675,14 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     nextCard();
   }
   document.querySelectorAll('[data-pdir]').forEach((b) => b.addEventListener('click', () => setPdir(b.dataset.pdir)));
+  // one switch for the card direction
+  function showDirSwap() {
+    const name = prac.dir === 'mh' ? 'Mohican → English' : 'English → Mohican';
+    $('pdSwap').innerHTML = `${name} <span aria-hidden="true">⇄</span>`;
+    $('pdSwap').setAttribute('aria-label', `Cards go ${name}. Tap to switch`);
+  }
+  $('pdSwap').addEventListener('click', () => { setPdir(prac.dir === 'mh' ? 'en' : 'mh'); showDirSwap(); });
+  showDirSwap();
   // the audio button on a card: a word's own, or a sentence's
   function cardHear(e) {
     if (!e.sent) return hearHtml(e.i);
@@ -3688,7 +3714,8 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
   }
   function showPsrc() {
     document.querySelectorAll('[data-pseg]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pseg === prac.seg)));
-    $('ptopic').hidden = $('ppos').hidden = prac.seg !== 'all';
+    $('pfilterBtn').hidden = $('newDayRow').hidden = prac.seg !== 'all';   // filters and new words a day apply to All words only
+    if (prac.seg !== 'all') { $('pfilters').hidden = true; $('pfilterBtn').setAttribute('aria-expanded', 'false'); }
     $('deckPick').hidden = prac.seg === 'all';
     if (prac.seg !== 'all') fillDecks();
     const canPin = prac.src !== 'all' && prac.src !== 'my', pinned = pins.includes(prac.src);
@@ -3749,8 +3776,19 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     savedChanged();
     if (!$('view-practice').hidden) nextCard();
   });
-  $('ppos').addEventListener('change', () => { prac.pos = $('ppos').value; nextCard(); });
-  $('ptopic').addEventListener('change', () => { prac.topic = $('ptopic').value; nextCard(); });
+  $('ppos').addEventListener('change', () => { prac.pos = $('ppos').value; showFilterBtn(); nextCard(); });
+  $('ptopic').addEventListener('change', () => { prac.topic = $('ptopic').value; showFilterBtn(); nextCard(); });
+  // topic and part of speech behind one button; it shows how many filters are on
+  function showFilterBtn() {
+    const on = (prac.topic ? 1 : 0) + (prac.pos ? 1 : 0);
+    $('pfilterBtn').textContent = on ? `Filter (${on} on)` : 'Filter';
+    $('pfilterBtn').classList.toggle('on', on > 0);
+  }
+  $('pfilterBtn').addEventListener('click', () => {
+    const open = $('pfilters').hidden;
+    $('pfilters').hidden = !open; $('pfilterBtn').setAttribute('aria-expanded', String(open));
+  });
+  showFilterBtn();
   $('newPerDay').value = String(newPerDay());
   $('newPerDay').addEventListener('change', () => { store.set('mh-newday', $('newPerDay').value); nextCard(); });
   // Saving a file: inside claude.ai through the downloads capability; as a standalone file, an ordinary download link.
