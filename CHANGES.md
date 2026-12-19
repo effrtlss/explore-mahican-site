@@ -1,5 +1,15 @@
 # Changes
 
+## 2026-12-19: flash cards use FSRS (Joel: "Switch to FSRS")
+
+- The fixed 1, 3, 7, 16, 35, 75-day ladder is replaced by **FSRS-5** (Free Spaced Repetition Scheduler, the method Anki uses by default), with its standard default parameters. It is written into the page from the published algorithm (open-spaced-repetition, MIT licence): no outside library or CDN.
+- **Four answers**: Again, Hard, Good, Easy, each showing when the word comes back (a new word: Hard tomorrow, Good in 3 days, Easy in 16 days). Two by two on a phone. Keys 1 to 4 on a computer.
+- **Old progress carries over**: a card saved before this change (box and due day) is read as stability = its old gap, with middling difficulty (a little higher for each past miss), and keeps its due day. Old progress files load the same way.
+- **Stats**: "learned" is still a next review a week or more away. Again counts as missed; Hard, Good and Easy count as right.
+- "How this works" now describes FSRS.
+
+Script: `explore-mohican/flashcard-fixes/patch_fsrs.py` in the project files.
+
 ## 2026-12-19: Your stats fits an iPhone screen (Joel's screenshots)
 
 On iPhone Safari the 30-day strip (30 boxes in a grid) came out wider than the screen, which made the whole Your stats panel scroll sideways and cut off its right column. The strip is now one SVG that scales to the width it is given, and the stats boxes may shrink and wrap long words. Script: `explore-mohican/flashcard-fixes/patch_strip_fit.py` in the project files.

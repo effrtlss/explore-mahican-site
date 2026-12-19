@@ -497,6 +497,9 @@ td.lab { color: var(--muted); white-space: nowrap; }
 .card .tag { font-size: 0.8rem; font-weight: 700; color: var(--river); text-transform: uppercase; letter-spacing: 0.06em; }
 .card .due-hint { color: var(--muted); font-size: 0.85rem; }
 .card-actions .btn { min-width: 9.5em; padding: 10px 14px; }
+.card-actions:has([data-p="hard"]) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.card-actions:has([data-p="hard"]) .btn { min-width: 0; justify-content: center; text-align: center; flex-direction: column; gap: 0; padding: 10px 6px; min-height: 56px; }
+@media (max-width: 520px) { .card-actions:has([data-p="hard"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .card-actions .btn small { display: block; font-weight: 400; font-size: 0.8rem; opacity: 0.85; }
 .srs-more { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 12px 18px; }
 .srs-more summary { cursor: pointer; font-weight: 600; color: var(--river); }
@@ -1475,7 +1478,7 @@ print-color-adjust: exact;
       <details class="srs-more" id="myDeckBox" hidden><summary id="myDeckSum">Words in my deck</summary><div id="myDeckList"></div></details>
       <details class="srs-more">
         <summary>How this works and your progress</summary>
-        <p>Cards come back on a schedule: a word you know returns after 1 day, then 3, 7, 16, 35 and 75 days. A word you miss comes back in a few minutes and starts over. Each day you get the cards that are due, plus a few new words. Open <b>Your stats</b> to see how many words you have learned, how often you get them right, your streak and your hardest words.</p>
+        <p>Cards come back on a schedule worked out by FSRS, the method Anki uses: each word gets its own gap, timed for when you are about to forget it. After you see the answer, tap <b>Again</b> if you missed it, <b>Hard</b> if it took effort, <b>Good</b> if you knew it, or <b>Easy</b> if it came at once. Again brings the word back in a few minutes; hard words come back sooner and easy ones stretch out to weeks and months. Each button shows when you will see the word next. Each day you get the cards that are due, plus a few new words. Open <b>Your stats</b> to see how many words you have learned, how often you get them right, your streak and your hardest words.</p>
         <p id="srsSaveNote"></p>
         <div class="srs-row">
           <button class="btn" id="srsExport">Save progress to a file</button>
@@ -3370,8 +3373,49 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     const li = ev.target.closest('.line'); if (li && !ev.target.closest('a,button')) { const s = li.querySelector('[data-hear]'); if (s) s.click(); }
   });
 
-  // Practice: spaced repetition (Leitner-style boxes). Progress lives in this browser's storage, keyed by headword.
-  const STEPS = [0, 1, 3, 7, 16, 35, 75];            // days until a card returns, by box
+  // Practice: spaced repetition with FSRS (Free Spaced Repetition Scheduler, version 5, the method Anki uses by default),
+  // with its standard default parameters. Written here from the published algorithm (open-spaced-repetition, MIT licence).
+  // Progress lives in this browser's storage. A card keeps s (stability, days), d (difficulty, 1 to 10), last (day of the
+  // last answer), due (day), ivl (days until due), n (answers) and miss (Again answers).
+  const STEPS = [0, 1, 3, 7, 16, 35, 75];            // the old ladder, by box: only used to carry old progress over
+  const FW = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925, 1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621];
+  const F_DECAY = -0.5, F_FACTOR = 19 / 81, F_RETAIN = 0.9, F_MAXIVL = 36500;
+  const RATING = { again: 1, hard: 2, good: 3, easy: 4 };
+  const clampD = (d) => Math.min(10, Math.max(1, d));
+  const initS = (g) => Math.max(FW[g - 1], 0.1);
+  const initD = (g) => clampD(FW[4] - Math.exp(FW[5] * (g - 1)) + 1);
+  const nextD = (d, g) => { const delta = -FW[6] * (g - 3), nd = d + delta * (10 - d) / 9; return clampD(FW[7] * initD(4) + (1 - FW[7]) * nd); };
+  const recallP = (t, st) => Math.pow(1 + F_FACTOR * t / st, F_DECAY);
+  const ivlOf = (st) => Math.min(F_MAXIVL, Math.max(1, Math.round(st / F_FACTOR * (Math.pow(F_RETAIN, 1 / F_DECAY) - 1))));
+  const recallS = (d, st, r, g) => st * (1 + Math.exp(FW[8]) * (11 - d) * Math.pow(st, -FW[9]) * (Math.exp((1 - r) * FW[10]) - 1) * (g === 2 ? FW[15] : 1) * (g === 4 ? FW[16] : 1));
+  const forgetS = (d, st, r) => Math.min(st, FW[11] * Math.pow(d, -FW[12]) * (Math.pow(st + 1, FW[13]) - 1) * Math.exp((1 - r) * FW[14]));
+  const shortS = (st, g) => st * Math.exp(FW[17] * (g - 3 + FW[18]));
+  // a card's FSRS state; progress saved before FSRS (box and due) is read as stability = the old gap, middling difficulty
+  function fsrsOf(c) {
+    if (!c) return null;
+    if (typeof c.s === 'number' && typeof c.d === 'number') return { s: c.s, d: c.d, last: typeof c.last === 'number' ? c.last : c.due - (c.ivl || 0) };
+    const gap = STEPS[Math.min(Math.max(c.box | 0, 0), STEPS.length - 1)];
+    return { s: gap > 0 ? gap : FW[0], d: clampD(initD(3) + Math.min(3, c.miss || 0)), last: (c.due || 0) - gap };
+  }
+  const cardIvl = (c) => (typeof c.ivl === 'number' ? c.ivl : STEPS[Math.min(Math.max(c.box | 0, 0), STEPS.length - 1)]);
+  // what each answer would do to a card today: { 1: {s, d, ivl}, 2: ..., 3: ..., 4: ... }
+  function fsrsNext(c, t) {
+    const st = fsrsOf(c), out = {};
+    for (const g of [1, 2, 3, 4]) {
+      let ns, nd;
+      if (!st) { ns = initS(g); nd = initD(g); }
+      else {
+        const el = Math.max(0, t - st.last); nd = nextD(st.d, g);
+        if (el === 0) ns = shortS(st.s, g);
+        else { const r = recallP(el, st.s); ns = g === 1 ? forgetS(st.d, st.s, r) : recallS(st.d, st.s, r, g); }
+      }
+      out[g] = { s: Math.max(0.1, ns), d: nd, ivl: g === 1 ? 0 : ivlOf(ns) };
+    }
+    out[2].ivl = Math.min(out[2].ivl, out[3].ivl);                // Hard never waits longer than Good,
+    out[3].ivl = Math.max(out[3].ivl, out[2].ivl + 1);            // Good waits longer than Hard,
+    out[4].ivl = Math.max(out[4].ivl, out[3].ivl + 1);            // and Easy longer than Good
+    return out;
+  }
   const SRS_KEY = 'mh-srs-v1';
   const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
   let canSave = true;
@@ -3502,7 +3546,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     return { cur, best, total: d.size, today: d.has(t) };
   }
   const streakNow = () => streakInfo().cur;
-  const LEARNED_BOX = 3;   // learned: the next review is a week or more away (right a few times in a row since the last miss)
+  const LEARNED_IVL = 7;   // learned: the next review is a week or more away (right a few times in a row since the last miss)
   let hwIndex = null;
   const entryOf = (id) => {   // a card's entry: "spelling@123" is entry 123, a plain spelling is its first entry
     const m = /@(\d+)$/.exec(id); if (m && E[+m[1]]) return E[+m[1]];
@@ -3516,7 +3560,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       if (!k.startsWith(p)) continue;
       const hw = k.slice(p.length), sent = SCARDS.has('s:' + hw);
       if (sent) sents += 1; else words += 1;
-      if (!sent && c.box >= LEARNED_BOX) learned += 1;
+      if (!sent && cardIvl(c) >= LEARNED_IVL) learned += 1;
       answers += c.n || 0; missed += c.miss || 0;
       if (c.miss > 0) hard.push({ hw, sent, miss: c.miss, n: c.n || c.miss });
     }
@@ -3545,7 +3589,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       if (!validSrc(v)) continue;
       const ks = [...new Set(deckCards(v).map(keyOf))]; if (!ks.length) continue;
       let started = 0, learned = 0;
-      for (const k of ks) { const c = srs.cards[k]; if (!c) continue; started += 1; if (c.box >= LEARNED_BOX) learned += 1; }
+      for (const k of ks) { const c = srs.cards[k]; if (!c) continue; started += 1; if (cardIvl(c) >= LEARNED_IVL) learned += 1; }
       if (v !== 'all' && !started) continue;
       rows.push({ name: deckTitle(v), learned, total: ks.length });
     }
@@ -3570,7 +3614,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     const fmt = (n) => n.toLocaleString();
     // this deck: how many of its cards are learned, and what comes due today and tomorrow
     const keys = [...new Set(deck().map(keyOf))], d = keys; let inDeckLearned = 0, tomorrow = 0, dueNow = 0;   // one card per dictionary entry, as the schedule keeps them
-    for (const k of keys) { const c = srs.cards[k]; if (!c) continue; if (c.box >= LEARNED_BOX) inDeckLearned += 1; if (c.due <= t + 1) tomorrow += 1; if (c.due <= t) dueNow += 1; }   // cards not finished today carry over to tomorrow
+    for (const k of keys) { const c = srs.cards[k]; if (!c) continue; if (cardIvl(c) >= LEARNED_IVL) inDeckLearned += 1; if (c.due <= t + 1) tomorrow += 1; if (c.due <= t) dueNow += 1; }   // cards not finished today carry over to tomorrow
     const newTomorrow = prac.src === 'all' ? Math.min(newPerDay(), q.fresh.length) : q.fresh.length;
     const dueToday = dueNow;   // each card once, including ones missed today
     const unit = prac.src.startsWith('talk:') ? 'sentences' : 'words';
@@ -3591,7 +3635,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       <div class="stat-grid four">
         ${tile(fmt(s.words), `${pl(s.words, 'word', 'words')} studied${s.sents ? ` (and ${fmt(s.sents)} ${pl(s.sents, 'sentence', 'sentences')})` : ''}`)}
         ${tile(fmt(s.learned), pl(s.learned, 'word learned', 'words learned'))}
-        ${tile(`${pct(s.correct, s.answers)}%`, `answers right: ${fmt(s.correct)} knew it, ${fmt(s.missed)} missed`, pct(s.correct, s.answers))}
+        ${tile(`${pct(s.correct, s.answers)}%`, `answers right: ${fmt(s.correct)} right, ${fmt(s.missed)} Again`, pct(s.correct, s.answers))}
         ${tile(fmt(s.answers), pl(s.answers, 'card answered in all', 'cards answered in all'))}
       </div>
       <h3>Right answers by direction</h3>
@@ -3611,7 +3655,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       ${s.hard.length ? `<ul class="hard-list">${s.hard.map((h) => { const e = h.sent ? null : entryOf(h.hw);
         return `<li>${e ? `<a href="#w-${e.i}">${esc(shownHw(e))}</a><span class="gl2">${esc(sensesText(e))}</span>` : `<span class="mh">${esc(h.hw)}</span>`}<span class="miss">missed ${h.miss} of ${h.n}</span></li>`; }).join('')}</ul>`
         : '<p class="stat-note">No missed cards yet. Words you miss most often will show up here.</p>'}
-      <p class="stat-note">A word counts as <b>learned</b> once its next review is a week or more away, which takes a few right answers in a row on different days. Missing it starts it over. Deck progress, words studied, answers and hardest cards count only the ${dirName} direction; switch direction above to see the other. Right answers by direction and study days count both. Everything here is kept in this browser and goes into your progress file.</p>`;
+      <p class="stat-note">A word counts as <b>learned</b> once its next review is a week or more away, which takes a few right answers in a row on different days. Tapping Again shortens its next gap. Deck progress, words studied, answers and hardest cards count only the ${dirName} direction; switch direction above to see the other. Right answers by direction and study days count both. Everything here is kept in this browser and goes into your progress file.</p>`;
   }
   $('statsBox').addEventListener('toggle', () => { if ($('statsBox').open) renderStatsPanel(); });
   function renderCard(q) {
@@ -3640,27 +3684,29 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     const back = prac.dir === 'mh'
       ? `<div class="big">${esc(sensesText(e))}</div>`
       : `<div class="big mh">${esc(e.hw)}</div>${cardHear(e)}`;
-    const c = srs.cards[keyOf(e)], box = c ? c.box : 0;
-    const days = (b) => { const n = STEPS[Math.min(b, STEPS.length - 1)]; return n === 1 ? 'tomorrow' : `in ${n} days`; };
+    const nx = fsrsNext(srs.cards[keyOf(e)], today());
+    const days = (n) => n === 0 ? 'in a few minutes' : n === 1 ? 'tomorrow' : n < 45 ? `in ${n} days` : n < 365 ? `in ${Math.round(n / 30)} months` : `in ${(n / 365).toFixed(n < 3650 ? 1 : 0).replace(/\.0$/, '')} years`;
     const tag = { new: e.sent ? 'New sentence' : 'New word', review: 'Review', again: 'Try again', extra: 'Extra practice' }[prac.kind] || '';
     $('card').innerHTML = `<div class="tag">${tag}</div><span class="chip">${esc(e.posLabel)}</span>${front}
       ${prac.shown ? `<div class="answer">${back}${e.exs.length ? `<div class="mh">${esc(e.exs[0][0])}</div><div class="due-hint">${esc(e.exs[0][1])}</div>` : ''}${e.sent
         ? `<a href="#w-${e.ei}">The word: ${esc(E[e.ei].hw)}</a> · <a href="#talk-${esc(e.scenes[0])}">The conversation</a>`
         : `<a href="#w-${e.i}">Open full entry</a>`}</div>
         <div class="card-actions">
-          <button class="btn" data-p="again">Missed it<small>see it again soon</small></button>
-          <button class="btn solid" data-p="good">Knew it<small>${days(box + 1)}</small></button>
-          <button class="btn" data-p="easy">Easy<small>${days(box + 2)}</small></button></div>`
+          <button class="btn" data-p="again">Again<small>${days(0)}</small></button>
+          <button class="btn" data-p="hard">Hard<small>${days(nx[2].ivl)}</small></button>
+          <button class="btn solid" data-p="good">Good<small>${days(nx[3].ivl)}</small></button>
+          <button class="btn" data-p="easy">Easy<small>${days(nx[4].ivl)}</small></button></div>`
         : '<div class="card-actions"><button class="btn solid" data-p="show">Show answer</button></div>'}`;
   }
   function grade(how) {
     const e = prac.card, k = keyOf(e), t = today();
-    const c = srs.cards[k] || { box: 0, due: t, n: 0, miss: 0 };
+    const old = srs.cards[k], g = RATING[how] || 3, nx = fsrsNext(old, t)[g];
+    const c = Object.assign({ n: 0, miss: 0 }, old || {});
     if (!srs.cards[k] && prac.src === 'all') { const l = srs.log[t] = srs.log[t] || {}; l[prac.dir] = (l[prac.dir] || 0) + 1; }   // only all-words cards use up the daily new words
     c.n += 1;
     const dl = srs.days[t] = srs.days[t] || { n: 0, ok: 0 }; dl.n += 1; if (how !== 'again') dl.ok += 1;
-    if (how === 'again') { c.box = 0; c.miss += 1; c.due = t; prac.again.push({ i: e.i, wait: 3 }); }
-    else { c.box = Math.min(STEPS.length - 1, c.box + (how === 'easy' ? 2 : 1)); c.due = t + STEPS[c.box]; }
+    c.s = +nx.s.toFixed(4); c.d = +nx.d.toFixed(4); c.last = t; c.ivl = nx.ivl; c.due = t + nx.ivl; delete c.box;
+    if (how === 'again') { c.miss += 1; prac.again.push({ i: e.i, wait: 3 }); }
     srs.cards[k] = c; saveSrs(); nextCard();
   }
   $('card').addEventListener('click', (ev) => {
@@ -3673,7 +3719,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
   document.addEventListener('keydown', (ev) => {
     if ($('view-practice').hidden || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
     if (ev.key === ' ' && !prac.shown && prac.card) { ev.preventDefault(); prac.shown = true; renderCard(); }
-    else if (prac.shown && prac.card && ['1', '2', '3'].includes(ev.key)) grade(['again', 'good', 'easy'][+ev.key - 1]);
+    else if (prac.shown && prac.card && ['1', '2', '3', '4'].includes(ev.key)) grade(['again', 'hard', 'good', 'easy'][+ev.key - 1]);
   });
   function setPdir(d) {
     prac.dir = d; store.set('mh-pdir', d); prac.again = [];
