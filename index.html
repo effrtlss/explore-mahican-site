@@ -470,6 +470,7 @@ td.lab { color: var(--muted); white-space: nowrap; }
 .practice > * { min-width: 0; }
 .practice select { max-width: 100%; min-width: 0; }
 .guide .mh { overflow-wrap: anywhere; }
+.fsrs-note { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
 .practice-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 /* tidy top: one switch for direction, filters behind a button, new words a day beside the counts */
 .pctl-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -1420,7 +1421,7 @@ print-color-adjust: exact;
     </div>
   </div>
 </header>
-<div id="bmore" class="bmore" hidden><nav aria-label="More pages"><a href="#saved" data-view="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.6l-5.1 2.8 1.1-5.8-4.3-4 5.8-.7z"/></svg><span>Saved words</span></a><a href="#talk" data-view="talk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h11v7.5H8l-4.5 3.5z"/><path d="M14.5 9.5h6v7.5l-3.5-2.5h-7v-1.5"/></svg><span>Conversations</span></a><a href="#map" data-view="map"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.4"/><circle cx="5" cy="6" r="1.8"/><circle cx="19" cy="6.5" r="1.8"/><circle cx="6" cy="18.5" r="1.8"/><circle cx="18" cy="18" r="1.8"/><path d="M6.4 7.2l3.8 3.2M17.6 7.6l-3.7 3M7.4 17.2l2.9-3.3M16.5 16.8l-2.8-3.1"/></svg><span>Mind Map</span></a><a href="#places" data-view="places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/></svg><span>Journey</span></a><a href="#lab" data-view="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg><span>Voice Lab</span></a><a href="#guide" data-view="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6"/></svg><span>About</span></a><div class="bsub" role="group" aria-label="About sections"><a href="#guide-reading">Reading the words</a><a href="#guide-inflections">Inflection labels</a><a href="#guide-building">How words are built</a><a href="#guide-sources">Sources</a><a href="#guide-miles">Historical spellings (Miles)</a><a href="#guide-phrases">How Phrases was made</a><a href="#guide-saved">Saved words</a><a href="#guide-about">About this data</a></div><a href="https://effrtlss.one/" class="bext"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5h5.5V10M19.5 4.5 11 13"/><path d="M17 13.5v5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 4 18.5v-10A1.5 1.5 0 0 1 5.5 7H10"/></svg><span>effrtlss classics</span></a></nav></div>
+<div id="bmore" class="bmore" hidden><nav aria-label="More pages"><a href="#saved" data-view="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.6l-5.1 2.8 1.1-5.8-4.3-4 5.8-.7z"/></svg><span>Saved words</span></a><a href="#talk" data-view="talk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h11v7.5H8l-4.5 3.5z"/><path d="M14.5 9.5h6v7.5l-3.5-2.5h-7v-1.5"/></svg><span>Conversations</span></a><a href="#map" data-view="map"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.4"/><circle cx="5" cy="6" r="1.8"/><circle cx="19" cy="6.5" r="1.8"/><circle cx="6" cy="18.5" r="1.8"/><circle cx="18" cy="18" r="1.8"/><path d="M6.4 7.2l3.8 3.2M17.6 7.6l-3.7 3M7.4 17.2l2.9-3.3M16.5 16.8l-2.8-3.1"/></svg><span>Mind Map</span></a><a href="#places" data-view="places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/></svg><span>Journey</span></a><a href="#lab" data-view="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg><span>Voice Lab</span></a><a href="#guide" data-view="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6"/></svg><span>About</span></a><div class="bsub" role="group" aria-label="About sections"><a href="#guide-reading">Reading the words</a><a href="#guide-inflections">Inflection labels</a><a href="#guide-building">How words are built</a><a href="#guide-sources">Sources</a><a href="#guide-miles">Historical spellings (Miles)</a><a href="#guide-phrases">How Phrases was made</a><a href="#guide-saved">Saved words</a><a href="#guide-flashcards">How flash cards are scheduled</a><a href="#guide-about">About this data</a></div><a href="https://effrtlss.one/" class="bext"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5h5.5V10M19.5 4.5 11 13"/><path d="M17 13.5v5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 4 18.5v-10A1.5 1.5 0 0 1 5.5 7H10"/></svg><span>effrtlss classics</span></a></nav></div>
 <nav class="bbar" id="bbar" aria-label="Pages"><a href="#phrases" data-view="phrases"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10.5H10l-6 4.5z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg></span><span class="bl">Phrases</span></a><a href="#dictionary" data-view="dict"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 4.5v13c3 0 6 .5 8 2 2-1.5 5-2 8-2v-13c-3 0-6 .5-8 2z"/><path d="M12 6.5v13"/></svg></span><span class="bl">Dictionary</span></a><a href="#learn" data-view="learn"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5 12 4.5l9.5 5-9.5 5z"/><path d="M6.5 11.8v4.4c3.4 2.4 7.6 2.4 11 0v-4.4"/><path d="M21.5 9.5v5"/></svg></span><span class="bl">First words</span></a><a href="#practice" data-view="practice"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="3.5" width="12" height="15" rx="2"/><path d="M4.5 6.5v12a2 2 0 0 0 2 2h9"/><path d="M11 9.5h5M11 12.5h3"/></svg></span><span class="bl">Flash cards</span></a><button type="button" id="bmoreBtn" aria-expanded="false" aria-controls="bmore"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></svg></span><span class="bl">More</span></button></nav>
 
 <main>
@@ -1442,7 +1443,8 @@ print-color-adjust: exact;
 
     <div id="view-practice" class="practice" hidden>
       <div class="ptitle"><span class="ptitle-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="3.5" width="12" height="15" rx="2"/><path d="M4.5 6.5v12a2 2 0 0 0 2 2h9"/><path d="M11 9.5h5M11 12.5h3"/></svg></span><div><h2>Flash cards</h2>
-        <p>See a word, try to remember it, then tap <b>Show answer</b>. Words you miss come back soon; words you know come back days later.</p></div></div>
+        <p>See a word, try to remember it, then tap <b>Show answer</b>. Words you miss come back soon; words you know come back days later.</p>
+        <p class="fsrs-note">Scheduled with <b>FSRS</b>, the open memory algorithm Anki uses, so each word comes back around when you are about to forget it. <a href="#guide-flashcards">How it works</a></p></div></div>
       <div class="practice-controls">
         <div class="seg deck-seg" role="group" aria-label="Which cards">
           <button data-pseg="all" aria-pressed="true">All words</button>
@@ -1560,6 +1562,7 @@ print-color-adjust: exact;
           <li><a href="#guide-miles"><span>Historical spellings (Miles)</span></a></li>
           <li><a href="#guide-phrases"><span>How Phrases was made</span></a></li>
           <li><a href="#guide-saved"><span>Saved words</span></a></li>
+          <li><a href="#guide-flashcards"><span>How flash cards are scheduled</span></a></li>
           <li><a href="#guide-about"><span>About this data</span></a></li>
         </ol>
       </nav>
@@ -1783,6 +1786,17 @@ print-color-adjust: exact;
           <li><b>Move it to another device:</b> on the Flash cards page, open “How this works and your progress” and tap <b>Save progress to a file</b>. On the other device, use <b>Load progress from a file</b>. The file holds your saved words and your flash card progress.</li>
         </ul>
         <a class="golink" href="#saved">Open your saved words →</a>
+      </section>
+
+      <section id="guide-flashcards">
+        <h2>How flash cards are scheduled</h2>
+        <p class="lede">The flash cards use <b>FSRS</b> (Free Spaced Repetition Scheduler), an open-source memory algorithm from the open-spaced-repetition project. It is the default scheduler in Anki.</p>
+        <ul>
+          <li><b>Each word gets its own gap.</b> FSRS keeps two numbers for every card: how long you are likely to remember it, and how hard it is for you. It brings the word back when you are about to forget it, aiming for you to still know it 9 times out of 10.</li>
+          <li><b>Your answers steer it.</b> After the answer, tap <b>Again</b>, <b>Hard</b>, <b>Good</b> or <b>Easy</b>. Each button shows when you will see the word next. Words you find hard come back sooner; words you know well stretch out to weeks and months.</li>
+          <li><b>It uses the standard settings</b> of FSRS version 5, which were worked out from millions of reviews by Anki users. Nothing is tuned to you and nothing leaves your device.</li>
+        </ul>
+        <a class="golink" href="#practice">Go to Flash cards →</a>
       </section>
 
       <section id="guide-about">

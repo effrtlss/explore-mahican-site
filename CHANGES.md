@@ -1,5 +1,12 @@
 # Changes
 
+## 2026-12-19: telling learners about FSRS (Joel: "we should tell users")
+
+- Under the Flash cards intro: "Scheduled with FSRS, the open memory algorithm Anki uses, so each word comes back around when you are about to forget it", linking to About.
+- About has a new section, **How flash cards are scheduled** (`#guide-flashcards`), in both About menus: what FSRS is, what the four answers do, and that it runs with FSRS-5's standard settings on the device.
+
+Script: `explore-mohican/flashcard-fixes/patch_fsrs_notice.py` in the project files.
+
 ## 2026-12-19: flash cards use FSRS (Joel: "Switch to FSRS")
 
 - The fixed 1, 3, 7, 16, 35, 75-day ladder is replaced by **FSRS-5** (Free Spaced Repetition Scheduler, the method Anki uses by default), with its standard default parameters. It is written into the page from the published algorithm (open-spaced-repetition, MIT licence): no outside library or CDN.
