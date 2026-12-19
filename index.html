@@ -431,11 +431,19 @@ td.lab { color: var(--muted); white-space: nowrap; }
 .scene-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .deck-pick { display: flex; gap: 8px; align-items: center; flex: 1 1 100%; min-width: 0; }
 .deck-pick select { flex: 1 1 auto; min-width: 0; width: 100%; text-overflow: ellipsis; }
-@media (max-width: 560px) {           /* the deck choices in one row on a phone: swipe sideways for the rest */
-  .deck-seg { display: flex; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .deck-seg::-webkit-scrollbar { display: none; }
-  .practice-controls .deck-seg button { flex: 1 0 auto; }
-  .pctl-row .btn { flex: 1 1 0; }
+@media (max-width: 560px) {           /* phone: deck choices as pills that wrap, so all five show */
+  .deck-seg { display: flex; flex-wrap: wrap; gap: 6px; border: 0; border-radius: 0; overflow: visible; }
+  .practice-controls .deck-seg button { flex: 1 1 auto; border: 1.5px solid var(--rule); border-radius: 999px; padding: 7px 12px; }
+  .deck-seg button + button { border-left: 1.5px solid var(--rule); }
+  .practice-controls .deck-seg button[aria-pressed="true"] { border-color: var(--river); }
+  .pctl-row { flex-wrap: nowrap; }
+  .pctl-row .dir-swap { flex: 1 1 auto; white-space: nowrap; min-width: 0; font-size: 0.85rem; }
+  .pctl-row #pfilterBtn { flex: 0 0 auto; font-size: 0.85rem; }
+  #view-practice .ptitle { display: block; }
+  #view-practice .ptitle-ic { float: left; width: 40px; height: 40px; border-radius: 12px; margin: 0 12px 6px 0; }
+  #view-practice .ptitle-ic svg { width: 24px; height: 24px; }
+  #view-practice .ptitle h2 { line-height: 40px; margin-bottom: 6px; }
+  #view-practice .ptitle p { clear: both; }
   #ppin .long { display: none; }
 }
 #ppin .short { display: none; }
@@ -522,13 +530,8 @@ td.lab { color: var(--muted); white-space: nowrap; }
 .stat-bar i { display: block; height: 100%; background: var(--river); }
 .stat-note { color: var(--muted); font-size: 0.85rem; margin: 6px 0; }
 .stat-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.day-strip { display: block; width: 100%; max-width: 520px; height: auto; margin: 8px 0 2px; overflow: visible; }
-.day-strip circle { fill: var(--rule); }
-.day-strip circle.on { fill: var(--river); }
-.day-strip circle.today { stroke: var(--river); stroke-width: 1.4; }
 #statsBox, #statsBody { min-width: 0; max-width: 100%; }
-.stat-grid > *, .deck-list li > * { min-width: 0; overflow-wrap: anywhere; }
-.strip-ends { display: flex; justify-content: space-between; max-width: 520px; color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.stat-grid > *, .deck-list li > * { min-width: 0; }
 .deck-list { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 10px; }
 .deck-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; }
 .deck-list .dnum { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -3609,18 +3612,6 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     }
     return rows;
   }
-  // the last 30 days as a row of dots: filled on days studied, today ringed
-  function dayStrip() {
-    const d = studyDays(), t = today(), n = 30;
-    const label = (x) => new Date(x * 86400000).toLocaleDateString(undefined, { timeZone: 'UTC', month: 'short', day: 'numeric' });
-    // one SVG, 10 units per day, so it always scales to the width it is given (a row of 30 boxes could push past a phone's screen)
-    let dots = '', k = 0;
-    for (let j = 0; j < n; j += 1) {
-      const x = t - n + 1 + j, on = d.has(x); if (on) k += 1;
-      dots += `<circle cx="${10 * j + 5}" cy="6" r="${x === t ? 3.4 : 4}" class="${on ? 'on' : ''}${x === t ? ' today' : ''}"><title>${esc(label(x))}${on ? ': studied' : ''}</title></circle>`;
-    }
-    return `<svg class="day-strip" viewBox="0 0 ${10 * n} 12" role="img" aria-label="Studied on ${k} of the last ${n} days">${dots}</svg><div class="strip-ends"><span>${n} days ago</span><span>${k} of ${n} days</span><span>today</span></div>`;
-  }
   function renderStatsPanel(q) {
     q = q || queue();
     const s = statsSummary(prac.dir), st = streakInfo(), t = today();
@@ -3658,7 +3649,6 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
           return x.answers ? tile(`${pct(x.correct, x.answers)}%`, `${name}: ${fmt(x.correct)} of ${fmt(x.answers)} right`, pct(x.correct, x.answers)) : tile('–', `${name}: no answers yet`); }).join('')}
       </div>
       <h3>Your study days</h3>
-      ${dayStrip()}
       <div class="stat-grid four">
         ${tile(`${fmt(st.cur)} ${st.cur === 1 ? 'day' : 'days'}`, st.cur ? (st.today ? 'streak, including today' : 'streak: study today to keep it') : 'streak: study today to start one')}
         ${tile(`${fmt(st.best)} ${st.best === 1 ? 'day' : 'days'}`, 'longest streak')}

@@ -1,5 +1,12 @@
 # Changes
 
+## 2026-12-19: 30-day strip removed; top of Flash cards tidied for iPhone (Joel's screenshot)
+
+- The 30-day strip under Your study days is gone (Joel: "The visual isn't even that great"). The study-day boxes stay. Stat boxes no longer break long words anywhere.
+- On a phone: the Flash cards icon sits beside the heading, so the intro text uses the full width; the five deck choices are pills that wrap onto two rows, so Mind map is always visible; the direction button stays on one line and Filter takes only the room it needs.
+
+Script: `explore-mohican/flashcard-fixes/patch_remove_strip_tidy.py` in the project files.
+
 ## 2026-12-19: telling learners about FSRS (Joel: "we should tell users")
 
 - Under the Flash cards intro: "Scheduled with FSRS, the open memory algorithm Anki uses, so each word comes back around when you are about to forget it", linking to About.
