@@ -1,5 +1,13 @@
 # Changes
 
+## 2026-12-19: three more stats in Your stats (Joel: "Add all three")
+
+- **Due tomorrow** is its own box in "This deck": reviews due tomorrow if you stop now (cards left today count too), plus the new words.
+- **Progress in your decks**: All words, plus every deck with at least one card started (Saved words, each First words topic, each conversation, and saved Mind map decks), as "First words: Greetings, 3 of 12 learned" with a bar. Counts the current direction. All words here ignores the topic filters.
+- **Right answers by direction**: Mohican → English and English → Mohican side by side, all time.
+
+Nothing new is stored: all of it is worked out from the progress already kept. Script: `explore-mohican/flashcard-fixes/patch_stats_additions.py` in the project files.
+
 ## 2026-12-19: new flash card words in a different order for each person (Joel: "Shuffle per person")
 
 New words used to come in one fixed order for everyone. Now each browser gets its own random seed (`mh-order-seed`, kept in browser storage), so each person gets their own order, and it stays the same for them from day to day. Words with example sentences still come first, and conversation decks keep their own order. Saved progress is not affected. Script: `explore-mohican/flashcard-fixes/patch_shuffle_per_person.py` in the project files.

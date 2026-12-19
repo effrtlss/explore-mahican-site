@@ -506,6 +506,11 @@ td.lab { color: var(--muted); white-space: nowrap; }
 .stat-bar { height: 6px; border-radius: 3px; background: var(--rule); margin-top: 6px; overflow: hidden; }
 .stat-bar i { display: block; height: 100%; background: var(--river); }
 .stat-note { color: var(--muted); font-size: 0.85rem; margin: 6px 0; }
+.stat-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.deck-list { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 10px; }
+.deck-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; }
+.deck-list .dnum { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.deck-list .stat-bar { grid-column: 1 / -1; margin-top: 2px; }
 .hard-list { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; }
 .hard-list li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
 .hard-list .miss { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; margin-left: auto; }
@@ -3492,6 +3497,34 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     hard.sort((a, b) => b.miss - a.miss || b.miss / b.n - a.miss / a.n || a.hw.localeCompare(b.hw));
     return { words, sents, learned, answers, missed, correct: answers - missed, hard: hard.slice(0, 10) };
   }
+  // the cards of any deck, without changing the deck in use (All words here means every word, without the topic filters)
+  function deckCards(v) {
+    const keep = [prac.src, prac.pos, prac.topic];
+    prac.src = v; prac.pos = ''; prac.topic = '';
+    try { return deck(); } finally { [prac.src, prac.pos, prac.topic] = keep; }
+  }
+  function deckTitle(v) {
+    if (v === 'all') return 'All words';
+    if (v === 'my') return 'Saved words';
+    if (v.startsWith('learn:')) { const d = learnDeck(v); return 'First words: ' + (d ? d.name : v); }
+    if (v.startsWith('talk:')) { const sc = CONV.find((x) => 'talk:' + x.id === v); return 'Conversation: ' + (sc ? sc.title : v); }
+    const m = /^(cl|ar):(\d+)$/.exec(v); if (!m) return v;
+    return m[1] === 'cl' ? 'Mind map: ' + MM.cl[+m[2]][0] : 'Mind map: all of ' + MM.ar[+m[2]];
+  }
+  // progress in each deck for this direction: All words always, and any other deck with at least one card started
+  function deckProgress() {
+    const srcs = ['all', 'my', ...LEARN.map((x) => 'learn:' + x.id), ...CONV.map((sc) => 'talk:' + sc.id), ...pins];
+    const rows = [];
+    for (const v of [...new Set(srcs)]) {
+      if (!validSrc(v)) continue;
+      const ks = [...new Set(deckCards(v).map(keyOf))]; if (!ks.length) continue;
+      let started = 0, learned = 0;
+      for (const k of ks) { const c = srs.cards[k]; if (!c) continue; started += 1; if (c.box >= LEARNED_BOX) learned += 1; }
+      if (v !== 'all' && !started) continue;
+      rows.push({ name: deckTitle(v), learned, total: ks.length });
+    }
+    return rows;
+  }
   function renderStatsPanel(q) {
     q = q || queue();
     const s = statsSummary(prac.dir), st = streakInfo(), t = today();
@@ -3512,14 +3545,21 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       <div class="stat-grid three">
         ${tile(`${fmt(inDeckLearned)} <small>/ ${fmt(d.length)}</small>`, `${unit} learned (${pct(inDeckLearned, d.length)}%)`, pct(inDeckLearned, d.length))}
         ${tile(fmt(dueToday), pl(dueToday, 'card due today', 'cards due today'))}
-        ${tile(fmt(tomorrow + newTomorrow), `${pl(tomorrow + newTomorrow, 'card', 'cards')} for tomorrow if you stop now: ${fmt(tomorrow)} to review + ${fmt(newTomorrow)} new`)}
+        ${tile(fmt(tomorrow), `${pl(tomorrow, 'review', 'reviews')} due tomorrow if you stop now${newTomorrow ? `, plus ${fmt(newTomorrow)} new ${pl(newTomorrow, unit === 'sentences' ? 'sentence' : 'word', unit)}` : ''}`)}
       </div>
+      <h3>Progress in your decks</h3>
+      <ul class="deck-list">${deckProgress().map((r) => `<li><span class="dname">${esc(r.name)}</span><span class="dnum">${fmt(r.learned)} of ${fmt(r.total)} learned</span><div class="stat-bar"><i style="width:${pct(r.learned, r.total)}%"></i></div></li>`).join('')}</ul>
       <h3>All your ${dirName} cards</h3>
       <div class="stat-grid four">
         ${tile(fmt(s.words), `${pl(s.words, 'word', 'words')} studied${s.sents ? ` (and ${fmt(s.sents)} ${pl(s.sents, 'sentence', 'sentences')})` : ''}`)}
         ${tile(fmt(s.learned), pl(s.learned, 'word learned', 'words learned'))}
         ${tile(`${pct(s.correct, s.answers)}%`, `answers right: ${fmt(s.correct)} knew it, ${fmt(s.missed)} missed`, pct(s.correct, s.answers))}
         ${tile(fmt(s.answers), pl(s.answers, 'card answered in all', 'cards answered in all'))}
+      </div>
+      <h3>Right answers by direction</h3>
+      <div class="stat-grid two">
+        ${[['mh', 'Mohican → English'], ['en', 'English → Mohican']].map(([dir, name]) => { const x = dir === prac.dir ? s : statsSummary(dir);
+          return x.answers ? tile(`${pct(x.correct, x.answers)}%`, `${name}: ${fmt(x.correct)} of ${fmt(x.answers)} right`, pct(x.correct, x.answers)) : tile('–', `${name}: no answers yet`); }).join('')}
       </div>
       <h3>Your study days</h3>
       <div class="stat-grid four">
@@ -3532,7 +3572,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       ${s.hard.length ? `<ul class="hard-list">${s.hard.map((h) => { const e = h.sent ? null : entryOf(h.hw);
         return `<li>${e ? `<a href="#w-${e.i}">${esc(shownHw(e))}</a><span class="gl2">${esc(sensesText(e))}</span>` : `<span class="mh">${esc(h.hw)}</span>`}<span class="miss">missed ${h.miss} of ${h.n}</span></li>`; }).join('')}</ul>`
         : '<p class="stat-note">No missed cards yet. Words you miss most often will show up here.</p>'}
-      <p class="stat-note">A word counts as <b>learned</b> once its next review is a week or more away, which takes a few right answers in a row on different days. Missing it starts it over. Words studied, answers and hardest cards count only the ${dirName} direction; switch direction above to see the other. Study days count both. Everything here is kept in this browser and goes into your progress file.</p>`;
+      <p class="stat-note">A word counts as <b>learned</b> once its next review is a week or more away, which takes a few right answers in a row on different days. Missing it starts it over. Deck progress, words studied, answers and hardest cards count only the ${dirName} direction; switch direction above to see the other. Right answers by direction and study days count both. Everything here is kept in this browser and goes into your progress file.</p>`;
   }
   $('statsBox').addEventListener('toggle', () => { if ($('statsBox').open) renderStatsPanel(); });
   function renderCard(q) {
