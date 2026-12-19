@@ -1,11 +1,5 @@
 # Changes
 
-## 2026-12-19: Plain words on the answer buttons (Joel)
-
-- Again / Hard / Good / Easy are now **Don't know / Hard to recall / Got it / Too easy**.
-- The time under each says when the word returns in words: later today, tomorrow, in 3 days, in 2 mo, in 1.5 yr.
-- Help text and stats wording follow the new names. Labels may wrap to two lines on a phone; the time stays on one line.
-
 ## 2026-12-19: Cards | Stats switch on Flash cards
 
 - A two-part switch at the top of Flash cards moves between your cards and your stats in one tap.
