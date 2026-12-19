@@ -1,5 +1,14 @@
 # Changes
 
+## 2026-12-19: flash card stats, and whole-phrase dictionary words in Phrases
+
+Joel asked for learner stats on the Flash cards page and for this site to be updated.
+
+- **Your stats** (Flash cards, below the card): words learned out of the deck, cards due today and tomorrow, words studied, answers right vs missed (counts and percent), current and longest streak, days studied, cards today, and the 10 most-missed cards. "Learned" means the next review is a week or more away. A "N days in a row" counter shows in the top row from 2 days on. All kept in the browser. The progress file now holds a day-by-day log (`srs.days`) and a readable `stats` summary; older progress files still load.
+- **Phrases**: when a dictionary entry's own meaning is the whole phrase (haawyaan = "Merry Christmas"), it shows first as a "Dictionary word" card, and "No exact match" is not shown.
+
+Both were applied to this site's own `index.html` (keeping its Mohican wording, search setup and imprint), the same changes as Explore Mahican artifact version 1797669392-ded7. Scripts: `build/patches/flashcard_stats.py` in effrtlss/explore-mahican (direction labels then changed to "Mohican"), and the Phrases change is commit d6a8e09 there.
+
 ## 2026-12-16: ready for search engines
 
 - Added llms.txt: a plain summary of the site for AI tools, in the same factual wording as About.

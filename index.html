@@ -111,6 +111,7 @@
 .phr .gcount { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
 .phr .gtitle { font-family: var(--font-mh); font-size: 1.3rem; line-height: 1.25; margin: 0 0 4px; text-wrap: balance; }
 .phr .g-miss .gtitle { color: var(--ochre); }
+.phr .g-word .smh a { color: var(--river); }
 .phr .rwl { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
 .phr .rwl span { background: var(--ochre-soft); color: var(--ink); border-radius: 6px; padding: 0 7px; font-size: 0.88rem; }
 
@@ -489,6 +490,18 @@ td.lab { color: var(--muted); white-space: nowrap; }
 .srs-more { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 12px 18px; }
 .srs-more summary { cursor: pointer; font-weight: 600; color: var(--river); }
 .srs-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+/* learner stats panel: everything comes from progress kept in this browser */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 12px 0; }
+.stat { border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; font-variant-numeric: tabular-nums; }
+.stat b { display: block; font-size: 1.45rem; color: var(--ink); line-height: 1.2; }
+.stat span { color: var(--muted); font-size: 0.85rem; }
+.stat-bar { height: 6px; border-radius: 3px; background: var(--rule); margin-top: 6px; overflow: hidden; }
+.stat-bar i { display: block; height: 100%; background: var(--river); }
+.stat-note { color: var(--muted); font-size: 0.85rem; margin: 6px 0; }
+.hard-list { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; }
+.hard-list li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.hard-list .miss { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; margin-left: auto; }
+.statsBox h3 { font-size: 1rem; margin: 14px 0 4px; }
 label.btn { cursor: pointer; }
 
 /* Guide */
@@ -1417,10 +1430,11 @@ print-color-adjust: exact;
       </div>
       <div class="srs-stats" id="srsStats" aria-live="polite"></div>
       <div class="card" id="card"></div>
+      <details class="srs-more statsBox" id="statsBox"><summary>Your stats</summary><div id="statsBody"></div></details>
       <details class="srs-more" id="myDeckBox" hidden><summary id="myDeckSum">Words in my deck</summary><div id="myDeckList"></div></details>
       <details class="srs-more">
         <summary>How this works and your progress</summary>
-        <p>Cards come back on a schedule: a word you know returns after 1 day, then 3, 7, 16, 35 and 75 days. A word you miss comes back in a few minutes and starts over. Each day you get the cards that are due, plus a few new words.</p>
+        <p>Cards come back on a schedule: a word you know returns after 1 day, then 3, 7, 16, 35 and 75 days. A word you miss comes back in a few minutes and starts over. Each day you get the cards that are due, plus a few new words. Open <b>Your stats</b> to see how many words you have learned, how often you get them right, your streak and your hardest words.</p>
         <label class="srs-row">New words per day
           <select id="newPerDay" class="pos"><option>5</option><option selected>10</option><option>20</option><option>40</option></select></label>
         <p id="srsSaveNote"></p>
@@ -1670,10 +1684,11 @@ print-color-adjust: exact;
         <p class="caution"><b>No AI on the page.</b> Everything below was worked out once, on a computer, before the page was published. When you search, the page only looks things up in tables it already holds. Nothing is sent anywhere and nothing is invented.</p>
 
         <h3>What it searches</h3>
-        <p>The example sentences in Shubinski’s lexicon: 2,765 different sentences, each with its English and the source it came from. They are shown word for word, with the lexicon’s own spelling and English.</p>
+        <p>The example sentences in Shubinski’s lexicon: 2,765 different sentences, each with its English and the source it came from. They are shown word for word, with the lexicon’s own spelling and English. It also checks whether a word’s own meaning in the lexicon is your whole phrase, and shows that word first.</p>
 
-        <h3>Three kinds of answer, each in its own card</h3>
+        <h3>Four kinds of answer, each in its own card</h3>
         <dl class="keys">
+          <dt>Dictionary word</dt><dd>An entry whose meaning in the lexicon is your whole phrase, such as haawyaan, “Merry Christmas”. It comes first, copied as the lexicon has it with its source. When there is one, the page does not say “No exact match”.</dd>
           <dt>Every word</dt><dd>Sentences whose English has every word of your phrase that matters. The closest come first.</dd>
           <dt>Some of your words</dt><dd>Sentences that share some of your words, not all of them.</dd>
           <dt>Related words</dt><dd>Sentences found through words close in meaning to yours, under the heading “Related sentences”. They say something else, so they are not a translation of your phrase, but they show how Mohican talks about the same thing.</dd>
@@ -3326,7 +3341,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     catch (err) { canSave = false; return { cards: {}, log: {} }; }
   }
   const srs = loadSrs();
-  srs.cards = srs.cards || {}; srs.log = srs.log || {};
+  srs.cards = srs.cards || {}; srs.log = srs.log || {}; srs.days = srs.days || {};   // days: { day number: { n: cards answered, ok: answered right } }
   function saveSrs() { try { localStorage.setItem(SRS_KEY, JSON.stringify(srs)); } catch (err) { canSave = false; } }
   // Conversation decks: each sentence of a scene is a card, with its English, audio and links to the word and the scene
   const SCARDS = new Map();
@@ -3413,11 +3428,90 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     q = q || queue();
     const learned = Object.keys(srs.cards).filter((k) => k.startsWith(prac.dir + ':') && !SCARDS.has('s:' + k.slice(prac.dir.length + 1))).length;
     $('srsStats').innerHTML = `<span><b>${q.due.length}</b> due for review</span><span><b>${Math.min(q.room, q.fresh.length)}</b> new left ${prac.src === 'all' ? 'today' : prac.src.startsWith('talk:') ? 'in this conversation' : 'in this deck'}</span>${prac.src === 'all'
-      ? `<span><b>${learned.toLocaleString()}</b> words started</span>` : `<span><b>${q.total}</b> ${prac.src.startsWith('talk:') ? 'sentences' : 'words'}</span>`}`;
+      ? `<span><b>${learned.toLocaleString()}</b> words started</span>` : `<span><b>${q.total}</b> ${prac.src.startsWith('talk:') ? 'sentences' : 'words'}</span>`}${streakNow() > 1
+      ? `<span><b>${streakNow()}</b> days in a row</span>` : ''}`;
+    if ($('statsBox').open) renderStatsPanel(q);
     $('srsSaveNote').textContent = canSave
       ? 'Your progress is saved automatically in this browser on this device. No account is needed. To move it to another device or browser, save it to a file and load it there.'
       : 'This browser is not letting the page save anything (for example in a private window), so progress will be lost when you close it.';
   }
+  // Learner stats, worked out from the progress kept in this browser (and in the progress file).
+  // Days studied: any day with answers in srs.days, or with new words in the older srs.log.
+  function studyDays() {
+    const d = new Set();
+    for (const [k, v] of Object.entries(srs.days)) if (v && v.n) d.add(+k);
+    for (const [k, v] of Object.entries(srs.log)) if (v && Object.values(v).some((x) => x > 0)) d.add(+k);
+    return d;
+  }
+  function streakInfo() {
+    const d = studyDays(), t = today();
+    let cur = 0, start = d.has(t) ? t : t - 1;         // a streak isn't broken until a whole day passes with no study
+    while (d.has(start - cur)) cur += 1;
+    let best = 0, run = 0;
+    [...d].sort((a, b) => a - b).forEach((x, k, a) => { run = k && x === a[k - 1] + 1 ? run + 1 : 1; best = Math.max(best, run); });
+    return { cur, best, total: d.size, today: d.has(t) };
+  }
+  const streakNow = () => streakInfo().cur;
+  const LEARNED_BOX = 3;   // learned: the next review is a week or more away (right a few times in a row since the last miss)
+  let hwIndex = null;
+  const entryOf = (hw) => { if (!hwIndex) { hwIndex = new Map(); E.forEach((e) => { if (!hwIndex.has(e.hw)) hwIndex.set(e.hw, e); }); } return hwIndex.get(hw); };
+  function statsSummary(dir) {
+    const p = dir + ':', t = today();
+    let words = 0, sents = 0, learned = 0, answers = 0, missed = 0;
+    const hard = [];
+    for (const [k, c] of Object.entries(srs.cards)) {
+      if (!k.startsWith(p)) continue;
+      const hw = k.slice(p.length), sent = SCARDS.has('s:' + hw);
+      if (sent) sents += 1; else words += 1;
+      if (!sent && c.box >= LEARNED_BOX) learned += 1;
+      answers += c.n || 0; missed += c.miss || 0;
+      if (c.miss > 0) hard.push({ hw, sent, miss: c.miss, n: c.n || c.miss });
+    }
+    hard.sort((a, b) => b.miss - a.miss || b.miss / b.n - a.miss / a.n || a.hw.localeCompare(b.hw));
+    return { words, sents, learned, answers, missed, correct: answers - missed, hard: hard.slice(0, 10) };
+  }
+  function renderStatsPanel(q) {
+    q = q || queue();
+    const s = statsSummary(prac.dir), st = streakInfo(), t = today();
+    const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+    const fmt = (n) => n.toLocaleString();
+    // this deck: how many of its cards are learned, and what comes due today and tomorrow
+    const keys = [...new Set(deck().map(keyOf))], d = keys; let inDeckLearned = 0, tomorrow = 0;   // one card per headword, as the schedule keeps them
+    for (const k of keys) { const c = srs.cards[k]; if (!c) continue; if (c.box >= LEARNED_BOX) inDeckLearned += 1; if (c.due === t + 1) tomorrow += 1; }
+    const dueToday = q.due.length + prac.again.length;
+    const unit = prac.src.startsWith('talk:') ? 'sentences' : 'words';
+    const deckLabel = prac.src === 'all' ? 'all words' + (prac.pos || prac.topic ? ' (with your filters)' : '') : deckName(prac.src) || 'this deck';
+    const td = srs.days[t] || { n: 0, ok: 0 };
+    const tile = (big, small, bar) => `<div class="stat"><b>${big}</b><span>${small}</span>${bar == null ? '' : `<div class="stat-bar"><i style="width:${bar}%"></i></div>`}</div>`;
+    const dirName = prac.dir === 'mh' ? 'Mohican → English' : 'English → Mohican';
+    $('statsBody').innerHTML = `
+      <h3>This deck: ${esc(deckLabel)}</h3>
+      <div class="stat-grid">
+        ${tile(`${fmt(inDeckLearned)} <small>/ ${fmt(d.length)}</small>`, `${unit} learned (${pct(inDeckLearned, d.length)}%)`, pct(inDeckLearned, d.length))}
+        ${tile(fmt(dueToday), 'cards due today')}
+        ${tile(fmt(tomorrow), 'cards due tomorrow')}
+      </div>
+      <h3>All your ${dirName} cards</h3>
+      <div class="stat-grid">
+        ${tile(fmt(s.words), `words studied${s.sents ? ` (and ${fmt(s.sents)} sentences)` : ''}`)}
+        ${tile(fmt(s.learned), 'words learned')}
+        ${tile(`${pct(s.correct, s.answers)}%`, `answers right: ${fmt(s.correct)} knew it, ${fmt(s.missed)} missed`, pct(s.correct, s.answers))}
+        ${tile(fmt(s.answers), 'cards answered in all')}
+      </div>
+      <h3>Your study days</h3>
+      <div class="stat-grid">
+        ${tile(`${fmt(st.cur)} ${st.cur === 1 ? 'day' : 'days'}`, st.cur ? (st.today ? 'streak, including today' : 'streak: study today to keep it') : 'streak: study today to start one')}
+        ${tile(`${fmt(st.best)} ${st.best === 1 ? 'day' : 'days'}`, 'longest streak')}
+        ${tile(fmt(st.total), 'days studied')}
+        ${tile(fmt(td.n), td.n ? `cards today, ${pct(td.ok, td.n)}% right` : 'cards answered today')}
+      </div>
+      <h3>Hardest ${prac.dir === 'mh' ? 'Mohican → English' : 'English → Mohican'} cards</h3>
+      ${s.hard.length ? `<ul class="hard-list">${s.hard.map((h) => { const e = h.sent ? null : entryOf(h.hw);
+        return `<li>${e ? `<a href="#w-${e.i}">${esc(shownHw(e))}</a><span class="gl2">${esc(sensesText(e))}</span>` : `<span class="mh">${esc(h.hw)}</span>`}<span class="miss">missed ${h.miss} of ${h.n}</span></li>`; }).join('')}</ul>`
+        : '<p class="stat-note">No missed cards yet. Words you miss most often will show up here.</p>'}
+      <p class="stat-note">A word counts as <b>learned</b> once its next review is a week or more away, which takes a few right answers in a row on different days. Missing it again moves it back. Words studied, answers and hardest cards count only the ${dirName} direction; switch direction above to see the other. Study days count both. Everything here is kept in this browser and goes into your progress file.</p>`;
+  }
+  $('statsBox').addEventListener('toggle', () => { if ($('statsBox').open) renderStatsPanel(); });
   function renderCard(q) {
     renderStats(q);
     const e = prac.card;
@@ -3462,6 +3556,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     const c = srs.cards[k] || { box: 0, due: t, n: 0, miss: 0 };
     if (!srs.cards[k] && prac.src === 'all') { const l = srs.log[t] = srs.log[t] || {}; l[prac.dir] = (l[prac.dir] || 0) + 1; }   // only all-words cards use up the daily new words
     c.n += 1;
+    const dl = srs.days[t] = srs.days[t] || { n: 0, ok: 0 }; dl.n += 1; if (how !== 'again') dl.ok += 1;
     if (how === 'again') { c.box = 1; c.miss += 1; c.due = t; prac.again.push({ i: e.i, wait: 3 }); }
     else { c.box = Math.min(STEPS.length - 1, c.box + (how === 'easy' ? 2 : 1)); c.due = t + STEPS[c.box]; }
     srs.cards[k] = c; saveSrs(); nextCard();
@@ -3583,7 +3678,10 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
   // Saving a file: inside claude.ai through the downloads capability; as a standalone file, an ordinary download link.
   const downloadsP = (window.claude && typeof window.claude.use === 'function') ? window.claude.use('downloads').catch(() => null) : Promise.resolve(undefined);
   $('srsExport').addEventListener('click', async () => {
-    const text = JSON.stringify({ app: 'mohican-dictionary', saved: new Date().toISOString(), srs, myDeck: [...myDeck], pins });
+    const sum = (dir) => { const x = statsSummary(dir); return { wordsStudied: x.words, sentencesStudied: x.sents, wordsLearned: x.learned, answers: x.answers, knewIt: x.correct, missed: x.missed, hardest: x.hard.map((h) => ({ word: h.hw, missed: h.miss, answered: h.n })) }; };
+    const st = streakInfo();
+    const stats = { note: 'A summary for reading only. Loading the file uses the progress in srs.', streak: st.cur, longestStreak: st.best, daysStudied: st.total, mahicanToEnglish: sum('mh'), englishToMahican: sum('en') };
+    const text = JSON.stringify({ app: 'mohican-dictionary', version: 2, saved: new Date().toISOString(), srs, myDeck: [...myDeck], pins, stats });
     const name = 'mohican-flashcard-progress.json';
     const dl = await downloadsP;
     if (dl) {
@@ -3603,14 +3701,16 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       if (Array.isArray(file.pins)) { file.pins.filter(validSrc).forEach((v) => { if (!pins.includes(v)) pins.push(v); }); savePins(); showPsrc(); }
       if (!got || typeof got.cards !== 'object') throw new Error('not a progress file');
       for (const [k, v] of Object.entries(got.cards)) { const mine = srs.cards[k]; if (!mine || (v.n || 0) > (mine.n || 0)) srs.cards[k] = v; }
-      Object.assign(srs.log, got.log || {}); saveSrs(); nextCard();
+      Object.assign(srs.log, got.log || {});
+      if (got.days && typeof got.days === 'object') for (const [k, v] of Object.entries(got.days)) { if (!v || typeof v.n !== 'number') continue; const mine = srs.days[k]; if (!mine || v.n > mine.n) srs.days[k] = { n: v.n, ok: +v.ok || 0 }; }
+      saveSrs(); nextCard();
       $('srsSaveNote').textContent = `Loaded progress for ${Object.keys(got.cards).length.toLocaleString()} cards.`;
     } catch (err) { $('srsSaveNote').textContent = 'That file is not a flashcard progress file from this dictionary.'; }
     $('srsImport').value = '';
   });
   $('srsReset').addEventListener('click', () => {
     if (!confirm('Erase all flashcard progress in this browser?')) return;
-    srs.cards = {}; srs.log = {}; prac.again = []; saveSrs(); nextCard();
+    srs.cards = {}; srs.log = {}; srs.days = {}; prac.again = []; saveSrs(); nextCard();
   });
 
   // Guide lists
@@ -3813,15 +3913,20 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       take.forEach((r) => { used.add(r.s); rel.push(r); });
       if (rel.length >= 7) break;
     }
-    return { clean, keys, all, res: top, rel: rel.slice(0, 7), relWords: [...new Set(relWords)], relKeys: [...new Set(relKeys)], saying };
+    // entries whose own meaning in the lexicon is the whole phrase (haawyaan = Merry Christmas): an answer copied from one entry, not put together
+    // a meaning that is the phrase by itself first (dog), then one listed with others (ass, pony, pet, dog)
+    const wq = phNormEn(clean), wRank = (e) => e.sl.some((s) => phNormEn(s) === wq) ? 2 : e.sl.some((s) => s.split(',').some((c) => phNormEn(c) === wq)) ? 1 : 0;
+    const wordHits = wq.length < 2 ? [] : E.map((e) => [e, wRank(e)]).filter(([e, r]) => r && !e.sent).sort((a, b) => b[1] - a[1]).map(([e]) => e).slice(0, 6);
+    return { clean, keys, all, res: top, rel: rel.slice(0, 7), relWords: [...new Set(relWords)], relKeys: [...new Set(relKeys)], saying, wordHits };
   }
+  const phNormEn = (t) => String(t).toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/'/g, '').replace(/\s+/g, ' ').trim();
   function phHighlight(en, keys) {
     return esc(en).replace(/[A-Za-z']+/g, (w) => keys.includes(phStem(w.toLowerCase().replace(/'s$|'/g, ''))) ? `<mark>${w}</mark>` : w);
   }
   function phRender(q) {
     q = String(q || '').trim(); const out = $('phrOut');
     if (!q) { out.innerHTML = ''; return; }
-    const { clean, keys, all, res, rel, relWords, relKeys } = phFind(q);
+    const { clean, keys, all, res, rel, relWords, relKeys, wordHits } = phFind(q);
     const isMh = /[^\x00-\x7f]/.test(clean) || res.some((r) => r.mhHit);   // a Mahican word or sentence: show only sentences that hold it
     const full = res.filter((r) => r.full), near = isMh && full.length ? [] : res.filter((r) => !r.full).slice(0, Math.max(0, 8 - full.length));
     const li = (r) => `<li><div class="smh">${esc(r.s.mh)}</div><p class="sen">${phHighlight(r.s.en, keys.concat(relKeys))}</p><div class="smeta">${r.s.src ? esc(r.s.src) + ' · ' : ''}in ${r.s.ents.slice(0, 3).map((n) => `<a href="#w-${n}">${esc(E[n].hw)}</a>`).join(', ')}</div></li>`;
@@ -3829,12 +3934,15 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     const fullShown = full.slice(0, 8), n = (k) => `${k} ${k === 1 ? 'sentence' : 'sentences'}`;
     const grp = (cls, id, badge, title, sub, list) => `<section class="pcard pgroup ${cls}" id="${id}"><div class="ghead"><span class="gbadge">${badge}</span><span class="gcount">${n(list.length)}</span></div><h3 class="gtitle">${title}</h3><p class="sub">${sub}</p><ul class="sents">${list.map(li).join('')}</ul></section>`;
     const key = [];
+    if (wordHits.length) key.push(['g-full', 'ph-word', `${wordHits.length === 1 ? 'one word' : wordHits.length + ' words'} with that meaning`]);
     if (fullShown.length) key.push(['g-full', 'ph-full', `${fullShown.length} with every word`]);
     if (near.length) key.push(['g-near', 'ph-near', `${near.length} with some words`]);
     if (rel.length) key.push(['g-rel', 'ph-rel', `${rel.length} related`]);
     let html = key.length > 1 ? `<nav class="pkey" aria-label="Kinds of result">Found: ${key.map(([c, id, t]) => `<button type="button" class="${c}" data-go="${id}">${t}</button>`).join('')}</nav>` : '';
+    // a dictionary word whose whole meaning is the phrase comes first, with its source as the lexicon gives it (Joel, 19 Dec)
+    if (wordHits.length) html += `<section class="pcard pgroup g-full g-word" id="ph-word"><div class="ghead"><span class="gbadge">Dictionary word</span><span class="gcount">${wordHits.length === 1 ? '1 word' : wordHits.length + ' words'}</span></div><h3 class="gtitle">${wordHits.length === 1 ? 'The lexicon has a word' : 'The lexicon has words'} for “${esc(clean)}”</h3><p class="sub">Your whole phrase is one of the meanings Shubinski gives for ${wordHits.length === 1 ? 'this entry' : 'each of these entries'}. Copied as the lexicon has it, with its source. Open the entry for more.</p><ul class="sents">${wordHits.map((e) => `<li><div class="smh"><a href="#w-${e.i}">${esc(e.hw)}</a></div><p class="sen">${esc(e.gloss || e.senses.join('; '))}</p><div class="smeta">${esc(e.posLabel)}${e.page ? ' · lexicon p. ' + esc(e.page) : ''}</div></li>`).join('')}</ul></section>`;
     if (fullShown.length) html += grp('g-full', 'ph-full', 'Every word', `${fullShown.length === 1 ? 'One sentence in the lexicon has' : fullShown.length + ' sentences in the lexicon have'} every word you asked about`, 'Check that the meaning matches what you want to say.', fullShown);
-    else html += `<section class="pcard pgroup g-miss"><div class="ghead"><span class="gbadge">No exact match</span></div><h3 class="gtitle">No sentence in the lexicon says “${esc(clean)}”</h3><p class="sub">Nothing is put together here, so there is no answer for the whole phrase. ${near.length || rel.length ? 'The cards below are real sentences that come close.' : 'No sentence shares any of its words.'}</p></section>`;
+    else if (!wordHits.length) html += `<section class="pcard pgroup g-miss"><div class="ghead"><span class="gbadge">No exact match</span></div><h3 class="gtitle">No sentence in the lexicon says “${esc(clean)}”</h3><p class="sub">Nothing is put together here, so there is no answer for the whole phrase. ${near.length || rel.length ? 'The cards below are real sentences that come close.' : 'No sentence shares any of its words.'}</p></section>`;
     if (near.length) html += grp('g-near', 'ph-near', 'Some of your words', fullShown.length ? 'Close, but not every word' : 'The closest sentences', 'These share some of the words you asked about, not all of them.', near);
     if (rel.length) html += grp('g-rel', 'ph-rel', 'Related words', 'Related sentences', `Found through related words: <span class="rwl">${relWords.map((w) => `<span>${esc(w)}</span>`).join('')}</span>. They say something else, so they are not a translation of your phrase.`, rel);
     // the dictionary's own entries for each word of the phrase, and the words it has no entry for
