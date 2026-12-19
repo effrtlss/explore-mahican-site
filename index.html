@@ -4171,7 +4171,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     }
     out.innerHTML = html;
   }
-  $('phrTries').innerHTML = ['I am glad to see you', 'Happy birthday', 'Where are you going?', 'Good night', 'I am hungry', 'Thank you'].map((t) => `<button type="button">${esc(t)}</button>`).join('');
+  $('phrTries').innerHTML = ['I am glad to see you', 'Happy birthday', 'Merry Christmas', 'Where are you going?', 'Good night', 'I am hungry', 'Thank you'].map((t) => `<button type="button">${esc(t)}</button>`).join('');
   $('phrTries').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; $('phrQ').value = b.textContent; phRender(b.textContent); });
   $('phrForm').addEventListener('submit', (ev) => { ev.preventDefault(); phRender($('phrQ').value); });
   $('phrOut').addEventListener('click', (ev) => { const b = ev.target.closest('[data-go]'); if (!b) return; const t = $(b.dataset.go); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });

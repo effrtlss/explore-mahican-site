@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-19: "Merry Christmas" on the Phrases page (Joel)
+
+- "Merry Christmas" is now one of the phrases to try under the Phrases search box. It finds the lexicon's own entry haawyaan, "Merry Christmas" (Sw67-av103), shown as a Dictionary word card.
+
 ## 2026-12-19: Cards | Stats switch on Flash cards
 
 - A two-part switch at the top of Flash cards moves between your cards and your stats in one tap.
