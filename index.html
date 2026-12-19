@@ -484,7 +484,7 @@ td.lab { color: var(--muted); white-space: nowrap; }
 #view-practice[data-mode="stats"] .setup-only, #view-practice[data-mode="stats"] .study-only { display: none !important; }
 #srsStats { display: none; }
 .pstart { display: grid; gap: 8px; }
-.pstart-btn { justify-content: center; font-size: 1.15rem; padding: 14px 18px; min-height: 54px; text-decoration: none; }
+.pstart-btn { display: flex; justify-content: center; text-align: center; font-size: 1.15rem; padding: 14px 18px; min-height: 54px; text-decoration: none; }
 .pstart-sum { margin: 0; text-align: center; color: var(--muted); font-size: 0.9rem; }
 .pstudy-bar { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: var(--muted); font-size: 0.9rem; }
 .pstudy-bar a { font-weight: 600; white-space: nowrap; }
@@ -492,6 +492,7 @@ td.lab { color: var(--muted); white-space: nowrap; }
 .pstats-head h2 { margin: 0; font-family: var(--font-mh); font-size: 1.7rem; }
 .pstats-head .btn { text-decoration: none; }
 .card .done-sum { color: var(--muted); }
+#view-practice[data-mode="study"] .card { padding-top: 14px; padding-bottom: 16px; }
 .fsrs-note { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
 .practice-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 /* tidy top: one switch for direction, filters behind a button, new words a day beside the counts */
@@ -1498,7 +1499,7 @@ print-color-adjust: exact;
       </div>
       <div class="pstudy-bar study-only"><span id="pStudyDeck"></span><a href="#practice">Change</a></div>
       <div class="card study-only" id="card"></div>
-      <div class="pstats-head stats-only"><a href="#practice" class="btn">← Back</a><h2>Your stats</h2></div>
+      <div class="pstats-head stats-only"><a href="#practice" class="btn" id="pStatsBack">← Back</a><h2>Your stats</h2></div>
       <div class="srs-more statsBox stats-only" id="statsBox"><div id="statsBody"></div></div>
       <details class="srs-more setup-only" id="myDeckBox" hidden><summary id="myDeckSum">Words in my deck</summary><div id="myDeckList"></div></details>
       <details class="srs-more setup-only">
@@ -3685,8 +3686,9 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       ${s.hard.length ? `<ul class="hard-list">${s.hard.map((h) => { const e = h.sent ? null : entryOf(h.hw);
         return `<li>${e ? `<a href="#w-${e.i}">${esc(shownHw(e))}</a><span class="gl2">${esc(sensesText(e))}</span>` : `<span class="mh">${esc(h.hw)}</span>`}<span class="miss">missed ${h.miss} of ${h.n}</span></li>`; }).join('')}</ul>`
         : '<p class="stat-note">No missed cards yet. Words you miss most often will show up here.</p>'}
-      <p class="stat-note">A word counts as <b>learned</b> once its next review is a week or more away. Tapping Again shortens its next gap. Deck progress, words studied, answers and hardest cards count only the ${dirName} direction; switch direction above to see the other. Right answers by direction and study days count both. Everything here is kept in this browser and goes into your progress file.</p>`;
+      <p class="stat-note">A word counts as <b>learned</b> once its next review is a week or more away. Tapping Again shortens its next gap. Deck progress, words studied, answers and hardest cards count only the ${dirName} direction; switch direction on the Flash cards page to see the other. Right answers by direction and study days count both. Everything here is kept in this browser and goes into your progress file.</p>`;
   }
+  $('pStatsBack').addEventListener('click', (ev) => { if (prac.cameFrom) { ev.preventDefault(); history.back(); } });
   function doneSum() {
     const td = srs.days[today()];
     return td && td.n ? `<p class="done-sum">You answered <b>${td.n}</b> ${pl(td.n, 'card', 'cards')} today, <b>${Math.round(100 * td.ok / td.n)}%</b> right.</p>` : '';
@@ -4325,6 +4327,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     $('view-dict').hidden = view !== 'dict';
     $('view-phrases').hidden = view !== 'phrases';
     $('view-practice').hidden = view !== 'practice';
+    if (view !== 'practice') prac.inPractice = false;
     $('view-talk').hidden = view !== 'talk';
     $('view-map').hidden = view !== 'map';
     $('view-lab').hidden = view !== 'lab';
@@ -4346,9 +4349,11 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       showEntry(m ? +m[1] : null);
       if (m) window.scrollTo({ top: 0 });
     } else if (view === 'practice') {
+      prac.cameFrom = prac.inPractice ? prac.mode : null;
       prac.mode = h === 'practice-study' ? 'study' : h === 'practice-stats' ? 'stats' : 'setup';
       $('view-practice').dataset.mode = prac.mode;
       if (!prac.card || prac.dirty) nextCard(); else renderCard();
+      prac.inPractice = true;
       window.scrollTo({ top: 0 });
     } else if (view === 'map') {
       showMap(h.startsWith('map-') ? +h.slice(4) : null); window.scrollTo({ top: 0 });
