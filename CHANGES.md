@@ -185,3 +185,9 @@ http links for now; switch to https with the others once the certificate is read
 - About page: the contents list at the top is now a card headed "On this page", numbered, two columns on wide screens and one on phones. Same eight sections and links.
 - Phone More menu: About's eight sections are listed under About, each one tap away. The menu scrolls if it is taller than the screen. Tapping the section you are already on scrolls back to it; the open section is highlighted.
 - Built with patch_about_nav.py (build log: /mnt/project-files/explore-mohican/about-nav/).
+
+## 1 Jan 2027: spelling-tolerant search; Miles beside Shubinski
+- Search forgives community spellings: oo, o and u count as one sound, and a final h (Koonamanθih ~ koonamanthe) is left out of the sound-alike key (`skel`). Nobody's spelling is changed.
+- A phrase of several words that matches nothing as a whole (e.g. "tee koonamamthe") now looks up each word of 4+ letters and labels each result "for the word …".
+- Result rows show the historical writers' spellings from Lion G. Miles's dictionary beside Shubinski's headword ("Miles: BEEY (Aupaumut), M'BY (Heckewelder) and 2 more"), confident links only.
+- Same patch as the Explore Mahican artifact (version 1798769499-5e93); script kept in the explore-mahican repo at build/patch_community_spelling.py.
