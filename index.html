@@ -263,6 +263,7 @@ ul.results li + li { border-top: 1px solid var(--rule); }
 .row .gl { color: var(--muted); font-size: 0.92rem; overflow-wrap: anywhere; }
 .row .why { font-size: 0.8rem; color: var(--river); }
 .row .why .mh { font-size: 0.9rem; }
+.row .why.hist { color: var(--muted); overflow-wrap: anywhere; }
 .chip {
   display: inline-block; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
   border: 1px solid var(--rule); border-radius: 4px; padding: 0 5px; line-height: 1.5;
@@ -2641,8 +2642,12 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
   // Close spellings: when a search finds little or nothing, offer the nearest words, so a typo or a guess at the
   // spelling ("anay", "mahikan", "freind") still lands somewhere. Doubled letters and s/sh are folded first.
   // Sound-alike key: x may be typed kh, ch or h; e for i; q, c for k; v for w; sh for s; doubled letters as single.
-  const skel = (s) => s.replace(/kh|x/g, 'h').replace(/th/g, 's').replace(/sh/g, 's').replace(/ch(?=[^aeiouyw]|$)/g, 'h').replace(/q|c(?!h)/g, 'k')
+  // Community spellings (added 2027-01): oo, o and u are treated as one sound (koonamanthe ~ kunamanthe), and a final h,
+  // which one writer puts in and another leaves off (Koonamanθih ~ koonamanthe), is left out. Nobody's spelling is changed:
+  // this only lets a word typed as people write it find Shubinski's entry.
+  const skel0 = (s) => s.replace(/kh|x/g, 'h').replace(/th/g, 's').replace(/sh/g, 's').replace(/ch(?=[^aeiouyw]|$)/g, 'h').replace(/q|c(?!h)/g, 'k')
     .replace(/v/g, 'w').replace(/z/g, 's').replace(/e/g, 'i').replace(/(.)\1+/g, '$1');
+  const skel = (s) => { const k = skel0(String(s).replace(/o/g, 'u')); return k.length > 3 ? k.replace(/h$/, '') : k; };
   E.forEach((e) => { e.sk = skel(e.n); e.vsk = e.vn.map(skel); e.fsk = e.fn.map(skel); e.msk = e.mn.map(skel); e.xsk = e.xw.map((p) => [skel(p[0]), p[1]]); });
   // Consonants alone. Spelling systems for Mahican (Shubinski's, the Harvey lineage's, the early writers') agree on the
   // consonants far more than on the vowels: mbey ~ mbuy, mnik ~ mŭnuk, nthikãapumokwut ~ nθukąąpamukwat. A word-initial
@@ -2724,7 +2729,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     return [...out.values()].sort((a, b) => b.s - a.s || (a.e.un - b.e.un) || a.e.n.length - b.e.n.length).slice(0, 40);
   }
 
-  function rowHtml(e, why) {
+  function rowHtml(e, why, forWord) {
     let whyHtml = '';
     if (typeof why === 'string' && why.startsWith('~')) {
       const k = why.slice(1);
@@ -2746,6 +2751,13 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       const f = e.forms[why];
       whyHtml = `<span class="why">form <span class="mh">${esc(f[3])}</span> · ${esc(f[0])}${f[1] ? ' ' + esc(f[1]) : ''}${f[2] ? ' ' + esc(f[2]) : ''}</span>`;
     }
+    // the spellings of the historical writers, as Lion G. Miles's dictionary gives them, beside Shubinski's headword
+    // (not when the line above already names the one that matched; only links made with confidence)
+    const hist = /historical spelling/.test(whyHtml) ? [] : e.mi.filter((m) => m[5] !== 'h' && m[4] !== 0);
+    const src = (m) => m[1] && !/^Miles\b/.test(m[1]) ? ' (' + esc(m[1]) + ')' : '';
+    const histHtml = hist.length ? `<span class="why hist">Miles: ${hist.slice(0, 2).map((m) => `<span class="mh">${esc(m[0])}</span>${src(m)}`).join(', ')}${hist.length > 2 ? ` and ${hist.length - 2} more` : ''}</span>` : '';
+    if (forWord) whyHtml = `<span class="why">for the word <span class="mh">${esc(forWord)}</span></span>` + whyHtml;
+    whyHtml += histHtml;
     return `<li><button class="row" data-i="${e.i}" ${state.current === e.i ? 'aria-current="true"' : ''}>
       <span class="row-top"><span class="hw">${esc(shownHw(e))}</span>${posChip(e)}${unChip(e)}</span>
       <span class="gl">${highlight(sensesText(e)) || '<i>meaning missing in source</i>'}</span>${whyHtml}</button></li>`;
@@ -2819,6 +2831,20 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
           lastResults = items;
         }
       }
+      if (state.dir !== 'en' && /\S\s+\S/.test(q) && (!items.length || items[0].s < 40)) {
+        // a phrase of several words ("tee koonamamthe") that matches nothing as a whole: each word of it, looked up alone
+        const words = q.split(/\s+/).filter((w) => norm(w).length >= 4);
+        const per = new Map();
+        words.forEach((w) => {
+          let r = search(w); if (r.length < 8 || !r.length || r[0].s < 60) { const hv = new Set(r.map((x) => x.e.i)); r = r.concat(fuzzy(w, r).filter((x) => !hv.has(x.e.i))); }
+          r.forEach((x) => { const o = per.get(x.e.i); if (!o || o.s < x.s) per.set(x.e.i, { e: x.e, s: x.s, why: x.why, w }); });
+        });
+        if (per.size) {
+          items = [...per.values()].sort((a, b) => b.s - a.s || (a.e.un - b.e.un) || a.e.i - b.e.i);
+          lastResults = items;
+          $('status').textContent = `No match for the whole phrase “${q}”. Results for each word of it:`;
+        }
+      }
     } else if (state.topic) {
       items = E.filter((e) => inFilters(e, state.pos, state.topic)).map((e) => ({ e, why: null }));
       $('status').textContent = `${items.length} word${items.length === 1 ? '' : 's'} in ${filt}`;
@@ -2838,7 +2864,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     }
     $('results').hidden = false;
     active = -1;
-    $('results').innerHTML = items.slice(0, state.limit).map((r) => rowHtml(r.e, r.why)).join('');
+    $('results').innerHTML = items.slice(0, state.limit).map((r) => rowHtml(r.e, r.why, r.w)).join('');
     $('moreBtn').hidden = items.length <= state.limit;
     $('moreBtn').textContent = `Show ${Math.min(150, items.length - state.limit)} more`;
   }
