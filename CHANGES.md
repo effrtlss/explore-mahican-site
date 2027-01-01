@@ -192,3 +192,4 @@ http links for now; switch to https with the others once the certificate is read
 - A phrase of several words that matches nothing as a whole (e.g. "tee koonamamthe") now looks up each word of 4+ letters and labels each result "for the word …".
 - Result rows show the historical writers' spellings from Lion G. Miles's dictionary beside Shubinski's headword ("Miles: BEEY (Aupaumut), M'BY (Heckewelder) and 2 more"), confident links only.
 - Same patch as the Explore Mahican artifact (version 1798769499-5e93); script kept in the explore-mahican repo at build/patch_community_spelling.py.
+- Phrases tab (same day): a one-word Mahican search also finds sentences holding the word in another spelling (Koonamanthe → Koonamanθih? "How are you?"), shown as "the closest sentences", never "every word"; "The words one at a time" offers close spellings instead of "no entry in the lexicon". Script: explore-mahican build/patch_phrases_spelling.py.

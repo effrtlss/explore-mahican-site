@@ -4114,6 +4114,7 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     const all = phWords(clean), content = [...new Set(all.filter((w) => !PH_STOP.has(w)).map(phStem))];
     const keys = content.length ? content : [...new Set(all.map(phStem))];
     const qn = norm(clean), phrase = all.join(' ');
+    const qsk = skel(qn), oneMh = !/\s/.test(clean.trim()) && qsk.length >= 5 && !KNOWN.has(clean.trim().toLowerCase());   // one word, not English: may be Mahican in another spelling
     const wt = (w) => Math.log(1 + idx.length / (1 + (idx.df.get(w) || 0)));
     const total = keys.reduce((n, w) => n + wt(w), 0) || 1;
     const out = [];
@@ -4123,10 +4124,13 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
       let score = got / total;
       const mhHit = qn.length >= 3 && [...s.mn].some((m) => m === qn || (qn.length >= 5 && m.startsWith(qn)));
       if (mhHit) score = Math.max(score, 0.95);
+      // the same word in another spelling (koonamanthe ~ Koonamanθih), by the sound-alike key: close, never "every word"
+      let mhNear = false;
+      if (!mhHit && oneMh) { if (!s.msk) s.msk = [...s.mn].map(skel); const same = s.msk.includes(qsk); mhNear = same || s.msk.some((m) => dist(m, qsk, 1) <= 1); if (mhNear) score = Math.max(score, same ? 0.92 : 0.88); }
       if (!score) continue;
       const exact = phrase.length > 2 && (' ' + s.el + ' ').includes(' ' + phrase + ' ');
       if (exact) score += 1;
-      out.push({ s, score: score - Math.min(0.15, s.el.length / 2000), full: exact || mhHit || hit.length === keys.length, hit, mhHit });
+      out.push({ s, score: score - Math.min(0.15, s.el.length / 2000), full: !mhNear && (exact || mhHit || hit.length === keys.length), hit, mhHit: mhHit || mhNear });
     }
     out.sort((a, b) => b.score - a.score);
     const top = out.slice(0, 12), shown = new Set(top.map((r) => r.s));
@@ -4194,11 +4198,12 @@ details.method p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
     if (near.length) html += grp('g-near', 'ph-near', 'Some of your words', fullShown.length ? 'Close, but not every word' : 'The closest sentences', 'These share some of the words you asked about, not all of them.', near);
     if (rel.length) html += grp('g-rel', 'ph-rel', 'Related words', 'Related sentences', `Found through related words: <span class="rwl">${relWords.map((w) => `<span>${esc(w)}</span>`).join('')}</span>. They say something else, so they are not a translation of your phrase.`, rel);
     // the dictionary's own entries for each word of the phrase, and the words it has no entry for
-    const ent = (x) => `<a href="#w-${x.e.i}">${esc(x.e.hw)}</a> <span class="smeta">${esc(x.e.senses.slice(0, 2).join('; ') || x.e.gloss)}</span>`;
+    const ent = (x) => `${x.close ? '<span class="smeta">close spelling:</span> ' : ''}<a href="#w-${x.e.i}">${esc(x.e.hw)}</a> <span class="smeta">${esc(x.e.senses.slice(0, 2).join('; ') || x.e.gloss)}</span>`;
     const words = [...new Set(clean.toLowerCase().split(/[\s,.;:!?"“”()]+/).map((w) => w.replace(/^'+|'+$/g, '')).filter((w) => w && !PH_STOP.has(w.replace(/'s$|'/g, ''))))].slice(0, 6);
     if (words.length > 1 || !full.length) {
       const keep = [state.dir, state.pos, state.topic]; state.dir = 'both'; state.pos = ''; state.topic = '';
-      let rows; try { rows = words.map((w) => { const r = search(w).filter((x) => x.s >= 50).slice(0, 3);
+      let rows; try { rows = words.map((w) => { let r = search(w).filter((x) => x.s >= 50).slice(0, 3);
+        if (!r.length && !KNOWN.has(w)) r = fuzzy(w, []).filter((x) => typeof x.why === 'string' && !/^~(sem|en):/.test(x.why) && x.s >= 10).slice(0, 3).map((x) => Object.assign({ close: true }, x));   // a Mahican word in another spelling
         const rw = r.length ? [] : phRel(w).map((v) => [v, search(v).filter((x) => x.s >= 50).slice(0, 2)]).filter((x) => x[1].length).slice(0, 2);
         return [w, r, rw]; }); } finally { [state.dir, state.pos, state.topic] = keep; }
       html += `<section class="pcard"><h3>The words one at a time</h3><p class="sub">Entries for each word of your phrase. Joining them into a sentence takes knowledge of Mohican grammar, so check with a speaker or teacher.</p><ul class="parts">${rows.map(([w, r, rw]) => `<li><b>${esc(w)}</b> ${r.length ? r.map(ent).join(' · ') : '<span class="none">no entry in the lexicon</span>' + rw.map(([v, x]) => ` · related, <i>${esc(v)}</i>: ${x.map(ent).join(' · ')}`).join('')}</li>`).join('')}</ul></section>`;
