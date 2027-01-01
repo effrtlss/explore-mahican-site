@@ -185,3 +185,5 @@ http links for now; switch to https with the others once the certificate is read
 - About page: the contents list at the top is now a card headed "On this page", numbered, two columns on wide screens and one on phones. Same eight sections and links.
 - Phone More menu: About's eight sections are listed under About, each one tap away. The menu scrolls if it is taller than the screen. Tapping the section you are already on scrolls back to it; the open section is highlighted.
 - Built with patch_about_nav.py (build log: /mnt/project-files/explore-mohican/about-nav/).
+
+- 2027-01-01 · effrtlss ONE top bar (Joel): the page now opens with the same top bar as effrtlss ONE (barcode mark and "effrtlss ONE" linking home, and the Menu with Learn, Read, Listen, Goods, About), loaded from `https://effrtlss.one/topbar.css` and `topbar.js` so it stays in step with the rest of effrtlss ONE. It scrolls away; the sticky Explore Mohican header, the phone bottom bar and every feature below it are unchanged.
